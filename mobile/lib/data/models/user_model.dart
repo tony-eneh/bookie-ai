@@ -47,7 +47,8 @@ class User {
       financialPersonality:
           json['financialPersonality'] as String? ?? 'GENTLE',
       incomeStyle: json['incomeStyle'] as String? ?? 'FIXED_SALARY',
-      createdAt: DateTime.parse(json['createdAt'] as String),
+      createdAt:
+          DateTime.tryParse(json['createdAt'] as String? ?? '') ?? DateTime.now(),
     );
   }
 
