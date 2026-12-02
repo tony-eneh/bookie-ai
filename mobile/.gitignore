@@ -44,3 +44,8 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Local plugin packages: Gradle cache and build output
+/packages/*/build/
+/packages/*/android/.gradle/
+/packages/*/android/build/
