@@ -2,6 +2,8 @@
 
 **Track nothing. Know everything.**
 
+**Live:** [bookie-ai.joypinness.com](https://bookie-ai.joypinness.com) · **Android:** v1.2.0 APK from the landing page · **API docs:** [bookie-ai-api.vercel.app/api/docs](https://bookie-ai-api.vercel.app/api/docs)
+
 A voice-first, AI-powered personal finance app that automatically tracks transactions, reconciles balances, supports multi-currency accounts, and helps users achieve real-life financial goals with minimal effort.
 
 ---
@@ -112,7 +114,8 @@ This is not just a budgeting app — it’s a **financial assistant**.
 - Riverpod (state management)
 - GoRouter (navigation)
 - Dio (HTTP client)
-- Hive / Isar (local storage)
+- Hive (local storage), flutter_secure_storage
+- workmanager (background SMS pickup)
 - speech_to_text / TTS
 - fl_chart
 
@@ -139,10 +142,11 @@ This is not just a budgeting app — it’s a **financial assistant**.
 ---
 
 ### Infrastructure
-- Docker
-- GitHub Actions (CI/CD)
-- Deployable to:
-  - Railway / Render / Fly.io / AWS
+- API on Vercel (`bookie-ai-api`), deployed from `main`
+- Neon Postgres (Vercel Marketplace)
+- Android APK and landing page served from Cloudflare R2 and [bookie-ai.joypinness.com](https://bookie-ai.joypinness.com)
+- Docker Compose for local Postgres and Redis
+- See [DEPLOYMENT.md](DEPLOYMENT.md)
 
 ---
 
@@ -152,6 +156,7 @@ This is not just a budgeting app — it’s a **financial assistant**.
 
 /mobile        # Flutter app
 /server        # NestJS API
+/landing       # Static landing page with the APK download
 docker-compose.yml
 SPEC.md
 SPEC_update_1.md
