@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:bookie_ai/core/theme/app_colors.dart';
 import 'package:bookie_ai/core/utils/currency_formatter.dart';
 import 'package:bookie_ai/data/models/insight_model.dart';
+import 'package:bookie_ai/core/motion/motion.dart';
 
 class GoalProgressCard extends StatelessWidget {
   const GoalProgressCard({
@@ -22,7 +23,7 @@ class GoalProgressCard extends StatelessWidget {
     final statusColor = _statusColor(goal.status);
     final statusLabel = _statusLabel(goal.status);
 
-    return GestureDetector(
+    return Pressable(
       onTap: onTap,
       child: Container(
         width: 160,
@@ -54,8 +55,8 @@ class GoalProgressCard extends StatelessWidget {
                 height: 56,
                 child: TweenAnimationBuilder<double>(
                   tween: Tween(begin: 0, end: progress),
-                  duration: const Duration(milliseconds: 800),
-                  curve: Curves.easeOutCubic,
+                  duration: Motion.of(context, Motion.slow),
+                  curve: Motion.curve,
                   builder: (context, value, _) {
                     return Stack(
                       alignment: Alignment.center,
