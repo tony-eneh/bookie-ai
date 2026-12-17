@@ -10,6 +10,7 @@ import 'package:bookie_ai/data/models/account_model.dart';
 import 'package:bookie_ai/data/providers/accounts_provider.dart';
 import 'package:bookie_ai/features/accounts/statement_import.dart';
 import 'package:bookie_ai/features/home/widgets/transaction_tile.dart';
+import 'package:bookie_ai/core/motion/motion.dart';
 
 class AccountDetailScreen extends ConsumerWidget {
   const AccountDetailScreen({super.key, required this.accountId});
@@ -246,6 +247,7 @@ class _AccountDetailView extends ConsumerWidget {
     var isPrimary = account.isPrimary;
     final save = await showDialog<bool>(
       context: context,
+      animationStyle: Motion.dialog(context),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setState) => AlertDialog(
           backgroundColor: AppColors.surface,
@@ -308,6 +310,7 @@ class _AccountDetailView extends ConsumerWidget {
   Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
     final ok = await showDialog<bool>(
       context: context,
+      animationStyle: Motion.dialog(context),
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.surface,
         title: Text('Remove ${account.name}?',
@@ -347,6 +350,7 @@ class _AccountDetailView extends ConsumerWidget {
   void _showReconcileSheet(BuildContext context, WidgetRef ref) {
     showModalBottomSheet(
       context: context,
+      sheetAnimationStyle: Motion.sheet(context),
       isScrollControlled: true,
       backgroundColor: AppColors.primary,
       shape: const RoundedRectangleBorder(

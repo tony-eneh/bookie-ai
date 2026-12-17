@@ -12,6 +12,7 @@ import 'package:bookie_ai/data/providers/transactions_provider.dart';
 import 'package:bookie_ai/widgets/shimmer_loading.dart';
 import 'package:bookie_ai/features/home/widgets/transaction_tile.dart';
 import 'package:bookie_ai/features/transactions/widgets/add_transaction_sheet.dart';
+import 'package:bookie_ai/core/motion/motion.dart';
 
 class TransactionsScreen extends ConsumerStatefulWidget {
   const TransactionsScreen({super.key});
@@ -104,6 +105,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     String? categoryId = _categoryId;
     final apply = await showModalBottomSheet<bool>(
       context: context,
+      sheetAnimationStyle: Motion.sheet(context),
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -196,6 +198,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
   void _showAddSheet() {
     showModalBottomSheet(
       context: context,
+      sheetAnimationStyle: Motion.sheet(context),
       isScrollControlled: true,
       backgroundColor: AppColors.primary,
       shape: const RoundedRectangleBorder(

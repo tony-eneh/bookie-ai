@@ -8,6 +8,7 @@ import 'package:bookie_ai/data/providers/auth_provider.dart';
 import 'package:bookie_ai/data/providers/budgets_provider.dart';
 import 'package:bookie_ai/widgets/shimmer_loading.dart';
 import 'package:bookie_ai/features/budgets/widgets/create_budget_sheet.dart';
+import 'package:bookie_ai/core/motion/motion.dart';
 
 class BudgetsScreen extends ConsumerWidget {
   const BudgetsScreen({super.key});
@@ -49,6 +50,7 @@ class BudgetsScreen extends ConsumerWidget {
   void _showCreateSheet(BuildContext context) {
     showModalBottomSheet(
       context: context,
+      sheetAnimationStyle: Motion.sheet(context),
       isScrollControlled: true,
       backgroundColor: AppColors.primary,
       shape: const RoundedRectangleBorder(
@@ -490,6 +492,7 @@ Future<void> _showBudgetActions(
 ) async {
   final action = await showModalBottomSheet<String>(
     context: context,
+    sheetAnimationStyle: Motion.sheet(context),
     backgroundColor: AppColors.surface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -518,6 +521,7 @@ Future<void> _showBudgetActions(
   if (action == 'edit') {
     final saved = await showModalBottomSheet<bool>(
       context: context,
+      sheetAnimationStyle: Motion.sheet(context),
       isScrollControlled: true,
       backgroundColor: AppColors.primary,
       shape: const RoundedRectangleBorder(
@@ -531,6 +535,7 @@ Future<void> _showBudgetActions(
 
   final ok = await showDialog<bool>(
     context: context,
+    animationStyle: Motion.dialog(context),
     builder: (ctx) => AlertDialog(
       backgroundColor: AppColors.surface,
       title: Text('Delete ${budget.name}?'),

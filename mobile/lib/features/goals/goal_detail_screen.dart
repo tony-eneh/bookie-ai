@@ -7,6 +7,7 @@ import 'package:bookie_ai/core/utils/date_formatter.dart';
 import 'package:bookie_ai/data/providers/goals_provider.dart';
 import 'package:bookie_ai/features/goals/widgets/create_goal_sheet.dart';
 import 'package:bookie_ai/data/models/goal_model.dart';
+import 'package:bookie_ai/core/motion/motion.dart';
 
 class GoalDetailScreen extends ConsumerStatefulWidget {
   final String goalId;
@@ -47,6 +48,7 @@ class _GoalDetailScreenState extends ConsumerState<GoalDetailScreen> {
   Future<void> _editGoal(Goal goal) async {
     final saved = await showModalBottomSheet<bool>(
       context: context,
+      sheetAnimationStyle: Motion.sheet(context),
       isScrollControlled: true,
       backgroundColor: AppColors.primary,
       shape: const RoundedRectangleBorder(
@@ -60,6 +62,7 @@ class _GoalDetailScreenState extends ConsumerState<GoalDetailScreen> {
   Future<void> _deleteGoal(Goal goal) async {
     final ok = await showDialog<bool>(
       context: context,
+      animationStyle: Motion.dialog(context),
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.surface,
         title: Text('Delete ${goal.title}?'),
@@ -313,6 +316,7 @@ class _GoalDetailScreenState extends ConsumerState<GoalDetailScreen> {
     final amountController = TextEditingController();
     showModalBottomSheet(
       context: context,
+      sheetAnimationStyle: Motion.sheet(context),
       isScrollControlled: true,
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(

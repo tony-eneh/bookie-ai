@@ -8,6 +8,7 @@ import 'package:bookie_ai/data/models/goal_model.dart';
 import 'package:bookie_ai/data/providers/goals_provider.dart';
 import 'package:bookie_ai/widgets/shimmer_loading.dart';
 import 'package:bookie_ai/features/goals/widgets/create_goal_sheet.dart';
+import 'package:bookie_ai/core/motion/motion.dart';
 
 class GoalsScreen extends ConsumerWidget {
   const GoalsScreen({super.key});
@@ -45,6 +46,7 @@ class GoalsScreen extends ConsumerWidget {
   void _showCreateSheet(BuildContext context) {
     showModalBottomSheet(
       context: context,
+      sheetAnimationStyle: Motion.sheet(context),
       isScrollControlled: true,
       backgroundColor: AppColors.primary,
       shape: const RoundedRectangleBorder(
