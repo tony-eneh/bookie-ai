@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -142,7 +144,9 @@ CustomTransitionPage<void> motionTabPage({
 /// [index] staggers items in a list (capped, see [Motion.staggerDelay]).
 /// Inside an [EntranceGroup], items built after the group's first reveal
 /// (scrolling back up, pull-to-refresh) just show, so lists never replay.
-class Entrance extends StatelessWidget {
+/// The decision is taken once per element, so later rebuilds never change
+/// the tree shape (and never reset the child's state).
+class Entrance extends StatefulWidget {
   const Entrance({
     super.key,
     required this.child,
@@ -157,15 +161,26 @@ class Entrance extends StatelessWidget {
   final bool enabled;
 
   @override
+  State<Entrance> createState() => _EntranceState();
+}
+
+class _EntranceState extends State<Entrance> {
+  bool? _animate;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _animate ??= widget.enabled &&
+        !Motion.reduced(context) &&
+        (context.findAncestorStateOfType<EntranceGroupState>()?.revealing ??
+            true);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final group = context.findAncestorStateOfType<EntranceGroupState>();
-    if (!enabled ||
-        Motion.reduced(context) ||
-        (group != null && !group.revealing)) {
-      return child;
-    }
-    return child
-        .animate(delay: Motion.staggerDelay(index))
+    if (_animate != true) return widget.child;
+    return widget.child
+        .animate(delay: Motion.staggerDelay(widget.index))
         .fadeIn(duration: Motion.base, curve: Motion.curve)
         .moveY(
           begin: Motion.entranceOffset,
@@ -192,9 +207,22 @@ class EntranceGroup extends StatefulWidget {
 }
 
 class EntranceGroupState extends State<EntranceGroup> {
-  final _clock = Stopwatch()..start();
+  Timer? _timer;
+  bool _revealing = true;
 
-  bool get revealing => _clock.elapsed < EntranceGroup.window;
+  bool get revealing => _revealing;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer(EntranceGroup.window, () => _revealing = false);
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => widget.child;

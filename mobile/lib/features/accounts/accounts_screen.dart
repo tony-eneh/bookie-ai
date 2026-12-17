@@ -20,22 +20,33 @@ class AccountsScreen extends ConsumerWidget {
 
     return Scaffold(
       body: SafeArea(
-        child: accountsAsync.when(
-          loading: () => const SingleChildScrollView(
-            child: _AccountsShimmer(),
-          ),
-          error: (error, _) => _ErrorView(
-            message: friendlyError(error),
-            onRetry: () => ref.read(accountsProvider.notifier).fetchAccounts(),
-          ),
-          data: (accounts) => RefreshIndicator(
-            color: AppColors.accent,
-            backgroundColor: AppColors.surface,
-            onRefresh: () =>
-                ref.read(accountsProvider.notifier).fetchAccounts(),
-            child: accounts.isEmpty
-                ? _EmptyState(onAdd: () => _showCreateSheet(context))
-                : _AccountsContent(accounts: accounts),
+        child: MotionSwitcher(
+          child: accountsAsync.when(
+            loading: () => const KeyedSubtree(
+              key: ValueKey('loading'),
+              child: SingleChildScrollView(
+                child: _AccountsShimmer(),
+              ),
+            ),
+            error: (error, _) => KeyedSubtree(
+              key: const ValueKey('error'),
+              child: _ErrorView(
+                message: friendlyError(error),
+                onRetry: () => ref.read(accountsProvider.notifier).fetchAccounts(),
+              ),
+            ),
+            data: (accounts) => KeyedSubtree(
+              key: const ValueKey('data'),
+              child: RefreshIndicator(
+                color: AppColors.accent,
+                backgroundColor: AppColors.surface,
+                onRefresh: () =>
+                    ref.read(accountsProvider.notifier).fetchAccounts(),
+                child: accounts.isEmpty
+                    ? _EmptyState(onAdd: () => _showCreateSheet(context))
+                    : _AccountsContent(accounts: accounts),
+              ),
+            ),
           ),
         ),
       ),
@@ -81,29 +92,36 @@ class _AccountsContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
-    return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      children: [
-        const SizedBox(height: 12),
-        Text(
-          'Accounts',
-          style: textTheme.headlineMedium?.copyWith(
-            color: AppColors.textPrimary,
-            fontWeight: FontWeight.w700,
+    return EntranceGroup(
+      child: ListView(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        children: [
+          const SizedBox(height: 12),
+          Text(
+            'Accounts',
+            style: textTheme.headlineMedium?.copyWith(
+              color: AppColors.textPrimary,
+              fontWeight: FontWeight.w700,
+            ),
           ),
-        ),
-        const SizedBox(height: 20),
-        _TotalBalanceCard(
-          totalBalance: _totalBalance,
-          currency: _totalCurrency,
-        ),
-        const SizedBox(height: 20),
-        ...accounts.map((account) => Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: _AccountCard(account: account),
-            )),
-        const SizedBox(height: 80),
-      ],
+          const SizedBox(height: 20),
+          Entrance(
+            child: _TotalBalanceCard(
+              totalBalance: _totalBalance,
+              currency: _totalCurrency,
+            ),
+          ),
+          const SizedBox(height: 20),
+          ...accounts.indexed.map((e) => Entrance(
+                index: e.$1 + 1,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: _AccountCard(account: e.$2),
+                ),
+              )),
+          const SizedBox(height: 80),
+        ],
+      ),
     );
   }
 }
@@ -198,7 +216,7 @@ class _AccountCard extends StatelessWidget {
         account.convertedCurrency != null &&
         account.convertedCurrency != account.currency;
 
-    return GestureDetector(
+    return Pressable(
       onTap: () => context.push('/accounts/${account.id}'),
       child: Container(
         padding: const EdgeInsets.all(16),
@@ -284,14 +302,17 @@ class _AccountCard extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text(
-                      CurrencyFormatter.format(
-                        account.currentBalance,
-                        currency: account.currency,
-                      ),
-                      style: textTheme.titleMedium?.copyWith(
-                        color: AppColors.textPrimary,
-                        fontWeight: FontWeight.w700,
+                    MotionHero(
+                      tag: 'account-balance-${account.id}',
+                      child: Text(
+                        CurrencyFormatter.format(
+                          account.currentBalance,
+                          currency: account.currency,
+                        ),
+                        style: textTheme.titleMedium?.copyWith(
+                          color: AppColors.textPrimary,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                     if (showConverted) ...[

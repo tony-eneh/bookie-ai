@@ -14,6 +14,7 @@ import 'package:bookie_ai/features/home/widgets/transaction_tile.dart';
 import 'package:bookie_ai/features/home/widgets/budget_progress_card.dart';
 import 'package:bookie_ai/features/home/widgets/goal_progress_card.dart';
 import 'package:bookie_ai/features/home/widgets/clarification_banner.dart';
+import 'package:bookie_ai/core/motion/motion.dart';
 
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
@@ -27,22 +28,33 @@ class DashboardScreen extends ConsumerWidget {
 
     return Scaffold(
       body: SafeArea(
-        child: dashboardAsync.when(
-          loading: () => const SingleChildScrollView(
-            child: DashboardShimmer(),
-          ),
-          error: (error, _) => _ErrorView(
-            message: friendlyError(error),
-            onRetry: () => ref.invalidate(dashboardProvider),
-          ),
-          data: (data) => RefreshIndicator(
-            color: AppColors.accent,
-            backgroundColor: AppColors.surface,
-            onRefresh: () async => ref.invalidate(dashboardProvider),
-            child: _DashboardContent(
-              userName: user?.fullName.split(' ').first ?? 'there',
-              currency: currency,
-              data: data,
+        child: MotionSwitcher(
+          child: dashboardAsync.when(
+            loading: () => const KeyedSubtree(
+              key: ValueKey('loading'),
+              child: SingleChildScrollView(
+                child: DashboardShimmer(),
+              ),
+            ),
+            error: (error, _) => KeyedSubtree(
+              key: const ValueKey('error'),
+              child: _ErrorView(
+                message: friendlyError(error),
+                onRetry: () => ref.invalidate(dashboardProvider),
+              ),
+            ),
+            data: (data) => KeyedSubtree(
+              key: const ValueKey('data'),
+              child: RefreshIndicator(
+                color: AppColors.accent,
+                backgroundColor: AppColors.surface,
+                onRefresh: () async => ref.invalidate(dashboardProvider),
+                child: _DashboardContent(
+                  userName: user?.fullName.split(' ').first ?? 'there',
+                  currency: currency,
+                  data: data,
+                ),
+              ),
             ),
           ),
         ),
@@ -64,107 +76,112 @@ class _DashboardContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      children: [
-        const SizedBox(height: 12),
-        // App bar
-        _AppBarRow(userName: userName),
-        const SizedBox(height: 20),
+    var step = 0;
+    Widget enter(Widget child) => Entrance(index: step++, child: child);
 
-        // Clarification banner
-        if (data.pendingClarifications > 0) ...[
-          ClarificationBanner(
-            count: data.pendingClarifications,
-            onTap: () => context.push('/clarifications'),
-          ),
-          const SizedBox(height: 16),
-        ],
+    return EntranceGroup(
+      child: ListView(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        children: [
+          const SizedBox(height: 12),
+          // App bar
+          _AppBarRow(userName: userName),
+          const SizedBox(height: 20),
 
-        // Balance card
-        BalanceCard(
-          totalBalance:
-              data.totalBalance ?? data.totalIncome - data.totalExpenses,
-          income: data.totalIncome,
-          expenses: data.totalExpenses,
-          netCashFlow: data.netCashFlow,
-          currency: data.currency ?? currency,
-        ),
-        const SizedBox(height: 24),
+          // Clarification banner
+          if (data.pendingClarifications > 0) ...[
+            enter(ClarificationBanner(
+              count: data.pendingClarifications,
+              onTap: () => context.push('/clarifications'),
+            )),
+            const SizedBox(height: 16),
+          ],
 
-        // Quick actions
-        QuickActions(
-          onVoiceLog: () => context.go('/assistant'),
-          onAddManual: () => context.push('/transactions'),
-          onPayGoal: () => context.push('/goals'),
-          onViewInsights: () => context.push('/insights'),
-        ),
-        const SizedBox(height: 28),
+          // Balance card
+          enter(BalanceCard(
+            totalBalance:
+                data.totalBalance ?? data.totalIncome - data.totalExpenses,
+            income: data.totalIncome,
+            expenses: data.totalExpenses,
+            netCashFlow: data.netCashFlow,
+            currency: data.currency ?? currency,
+          )),
+          const SizedBox(height: 24),
 
-        // Recent Transactions
-        if (data.recentTransactions.isNotEmpty) ...[
-          _SectionHeader(
-            title: 'Recent Transactions',
-            onSeeAll: () => context.push('/transactions'),
-          ),
-          const SizedBox(height: 4),
-          ...data.recentTransactions.take(5).map(
-                (tx) => TransactionTile(transaction: tx),
+          // Quick actions
+          enter(QuickActions(
+            onVoiceLog: () => context.go('/assistant'),
+            onAddManual: () => context.push('/transactions'),
+            onPayGoal: () => context.push('/goals'),
+            onViewInsights: () => context.push('/insights'),
+          )),
+          const SizedBox(height: 28),
+
+          // Recent Transactions
+          if (data.recentTransactions.isNotEmpty) ...[
+            enter(_SectionHeader(
+              title: 'Recent Transactions',
+              onSeeAll: () => context.push('/transactions'),
+            )),
+            const SizedBox(height: 4),
+            ...data.recentTransactions.take(5).map(
+                  (tx) => enter(TransactionTile(transaction: tx)),
+                ),
+            const SizedBox(height: 20),
+          ],
+
+          // Budget Overview
+          if (data.budgetProgress.isNotEmpty) ...[
+            enter(_SectionHeader(
+              title: 'Budget Overview',
+              onSeeAll: () => context.go('/budgets'),
+            )),
+            const SizedBox(height: 12),
+            enter(SizedBox(
+              height: 150,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: data.budgetProgress.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 12),
+                itemBuilder: (context, index) {
+                  final budget = data.budgetProgress[index];
+                  return BudgetProgressCard(
+                    budget: budget,
+                    currency: budget.currency ?? data.currency ?? currency,
+                  );
+                },
               ),
-          const SizedBox(height: 20),
-        ],
+            )),
+            const SizedBox(height: 20),
+          ],
 
-        // Budget Overview
-        if (data.budgetProgress.isNotEmpty) ...[
-          _SectionHeader(
-            title: 'Budget Overview',
-            onSeeAll: () => context.go('/budgets'),
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            height: 150,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: data.budgetProgress.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 12),
-              itemBuilder: (context, index) {
-                final budget = data.budgetProgress[index];
-                return BudgetProgressCard(
-                  budget: budget,
-                  currency: budget.currency ?? data.currency ?? currency,
-                );
-              },
-            ),
-          ),
-          const SizedBox(height: 20),
-        ],
+          // Goals
+          if (data.goalProgress.isNotEmpty) ...[
+            enter(_SectionHeader(
+              title: 'Goals',
+              onSeeAll: () => context.push('/goals'),
+            )),
+            const SizedBox(height: 12),
+            enter(SizedBox(
+              height: 200,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: data.goalProgress.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 12),
+                itemBuilder: (context, index) {
+                  final goal = data.goalProgress[index];
+                  return GoalProgressCard(
+                    goal: goal,
+                    currency: goal.currency ?? data.currency ?? currency,
+                  );
+                },
+              ),
+            )),
+          ],
 
-        // Goals
-        if (data.goalProgress.isNotEmpty) ...[
-          _SectionHeader(
-            title: 'Goals',
-            onSeeAll: () => context.push('/goals'),
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            height: 200,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: data.goalProgress.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 12),
-              itemBuilder: (context, index) {
-                final goal = data.goalProgress[index];
-                return GoalProgressCard(
-                  goal: goal,
-                  currency: goal.currency ?? data.currency ?? currency,
-                );
-              },
-            ),
-          ),
+          const SizedBox(height: 24),
         ],
-
-        const SizedBox(height: 24),
-      ],
+      ),
     );
   }
 }

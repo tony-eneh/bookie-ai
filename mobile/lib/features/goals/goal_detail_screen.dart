@@ -169,44 +169,47 @@ class _GoalDetailScreenState extends ConsumerState<GoalDetailScreen> {
 
   Widget _buildProgressHero(double progress, Goal goal) {
     return Center(
-      child: SizedBox(
-        width: 180,
-        height: 180,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            SizedBox(
-              width: 180,
-              height: 180,
-              child: CircularProgressIndicator(
-                value: progress,
-                strokeWidth: 10,
-                backgroundColor: AppColors.surface,
-                color: _statusColor(goal.status),
+      child: MotionHero(
+        tag: 'goal-ring-${goal.id}',
+        child: SizedBox(
+          width: 180,
+          height: 180,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              SizedBox(
+                width: 180,
+                height: 180,
+                child: CircularProgressIndicator(
+                  value: progress,
+                  strokeWidth: 10,
+                  backgroundColor: AppColors.surface,
+                  color: _statusColor(goal.status),
+                ),
               ),
-            ),
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  '${(progress * 100).toInt()}%',
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 36,
-                    fontWeight: FontWeight.bold,
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    '${(progress * 100).toInt()}%',
+                    style: const TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 36,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                ),
-                Text(
-                  goal.status.replaceAll('_', ' '),
-                  style: TextStyle(
-                    color: _statusColor(goal.status),
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
+                  Text(
+                    goal.status.replaceAll('_', ' '),
+                    style: TextStyle(
+                      color: _statusColor(goal.status),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
-                ),
-              ],
-            ),
-          ],
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

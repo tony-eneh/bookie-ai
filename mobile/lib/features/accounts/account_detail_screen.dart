@@ -187,53 +187,63 @@ class _AccountDetailView extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 12),
-            transactionsAsync.when(
-              loading: () => const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(32),
-                  child:
-                      CircularProgressIndicator(color: AppColors.accent),
-                ),
-              ),
-              error: (_, __) => Padding(
-                padding: const EdgeInsets.all(32),
-                child: Center(
-                  child: Text(
-                    'Could not load transactions',
-                    style: textTheme.bodyMedium?.copyWith(
-                      color: AppColors.textSecondary,
+            MotionSwitcher(
+              child: transactionsAsync.when(
+                loading: () => const KeyedSubtree(
+                  key: ValueKey('loading'),
+                  child: Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(32),
+                      child:
+                          CircularProgressIndicator(color: AppColors.accent),
                     ),
                   ),
                 ),
-              ),
-              data: (filtered) {
-                if (filtered.isEmpty) {
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 32),
+                error: (_, __) => KeyedSubtree(
+                  key: const ValueKey('error'),
+                  child: Padding(
+                    padding: const EdgeInsets.all(32),
                     child: Center(
-                      child: Column(
-                        children: [
-                          const Icon(Icons.receipt_long_outlined,
-                              size: 40, color: AppColors.textTertiary),
-                          const SizedBox(height: 8),
-                          Text(
-                            'No transactions yet',
-                            style: textTheme.bodyMedium?.copyWith(
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        ],
+                      child: Text(
+                        'Could not load transactions',
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
                       ),
                     ),
+                  ),
+                ),
+                data: (filtered) {
+                  if (filtered.isEmpty) {
+                    return Padding(
+                      key: const ValueKey('empty'),
+                      padding: const EdgeInsets.symmetric(vertical: 32),
+                      child: Center(
+                        child: Column(
+                          children: [
+                            const Icon(Icons.receipt_long_outlined,
+                                size: 40, color: AppColors.textTertiary),
+                            const SizedBox(height: 8),
+                            Text(
+                              'No transactions yet',
+                              style: textTheme.bodyMedium?.copyWith(
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }
+                  return Column(
+                    key: const ValueKey('data'),
+                    children: filtered
+                        .take(10)
+                        .map((tx) => TransactionTile(transaction: tx))
+                        .toList(),
                   );
-                }
-                return Column(
-                  children: filtered
-                      .take(10)
-                      .map((tx) => TransactionTile(transaction: tx))
-                      .toList(),
-                );
-              },
+                },
+              ),
             ),
             const SizedBox(height: 24),
           ],
@@ -387,14 +397,17 @@ class _BalanceHeader extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          Text(
-            CurrencyFormatter.format(
-              account.currentBalance,
-              currency: account.currency,
-            ),
-            style: textTheme.displaySmall?.copyWith(
-              color: AppColors.textPrimary,
-              fontWeight: FontWeight.w700,
+          MotionHero(
+            tag: 'account-balance-${account.id}',
+            child: Text(
+              CurrencyFormatter.format(
+                account.currentBalance,
+                currency: account.currency,
+              ),
+              style: textTheme.displaySmall?.copyWith(
+                color: AppColors.textPrimary,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
           const SizedBox(height: 4),

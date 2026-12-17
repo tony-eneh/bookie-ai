@@ -7,6 +7,7 @@ import 'package:bookie_ai/core/utils/currency_formatter.dart';
 import 'package:bookie_ai/core/utils/json_parsers.dart';
 import 'package:bookie_ai/data/services/api_service.dart';
 import 'package:bookie_ai/features/insights/income_target_card.dart';
+import 'package:bookie_ai/core/motion/motion.dart';
 
 /// GET /insights/monthly, already converted to the user's currency.
 class MonthlyReport {
@@ -105,16 +106,27 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
             ],
           ),
           Expanded(
-            child: async.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => Center(
-                child: Text(friendlyError(e),
-                    style: const TextStyle(color: AppColors.textSecondary)),
-              ),
-              data: (r) => RefreshIndicator(
-                onRefresh: () async =>
-                    ref.invalidate(monthlyReportProvider(_month)),
-                child: _ReportView(report: r, showTarget: _isCurrentMonth),
+            child: MotionSwitcher(
+              child: async.when(
+                loading: () => const KeyedSubtree(
+                  key: ValueKey('loading'),
+                  child: Center(child: CircularProgressIndicator()),
+                ),
+                error: (e, _) => KeyedSubtree(
+                  key: const ValueKey('error'),
+                  child: Center(
+                    child: Text(friendlyError(e),
+                        style: const TextStyle(color: AppColors.textSecondary)),
+                  ),
+                ),
+                data: (r) => KeyedSubtree(
+                  key: const ValueKey('data'),
+                  child: RefreshIndicator(
+                    onRefresh: () async =>
+                        ref.invalidate(monthlyReportProvider(_month)),
+                    child: _ReportView(report: r, showTarget: _isCurrentMonth),
+                  ),
+                ),
               ),
             ),
           ),

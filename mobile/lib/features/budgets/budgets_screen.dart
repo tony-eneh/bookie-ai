@@ -19,23 +19,34 @@ class BudgetsScreen extends ConsumerWidget {
 
     return Scaffold(
       body: SafeArea(
-        child: budgetsAsync.when(
-          loading: () => const SingleChildScrollView(
-            child: _BudgetsShimmer(),
-          ),
-          error: (error, _) => _ErrorView(
-            message: friendlyError(error),
-            onRetry: () =>
-                ref.read(budgetsProvider.notifier).fetchBudgets(),
-          ),
-          data: (budgets) => RefreshIndicator(
-            color: AppColors.accent,
-            backgroundColor: AppColors.surface,
-            onRefresh: () =>
-                ref.read(budgetsProvider.notifier).fetchBudgets(),
-            child: budgets.isEmpty
-                ? _EmptyState(onAdd: () => _showCreateSheet(context))
-                : _BudgetsContent(budgets: budgets),
+        child: MotionSwitcher(
+          child: budgetsAsync.when(
+            loading: () => const KeyedSubtree(
+              key: ValueKey('loading'),
+              child: SingleChildScrollView(
+                child: _BudgetsShimmer(),
+              ),
+            ),
+            error: (error, _) => KeyedSubtree(
+              key: const ValueKey('error'),
+              child: _ErrorView(
+                message: friendlyError(error),
+                onRetry: () =>
+                    ref.read(budgetsProvider.notifier).fetchBudgets(),
+              ),
+            ),
+            data: (budgets) => KeyedSubtree(
+              key: const ValueKey('data'),
+              child: RefreshIndicator(
+                color: AppColors.accent,
+                backgroundColor: AppColors.surface,
+                onRefresh: () =>
+                    ref.read(budgetsProvider.notifier).fetchBudgets(),
+                child: budgets.isEmpty
+                    ? _EmptyState(onAdd: () => _showCreateSheet(context))
+                    : _BudgetsContent(budgets: budgets),
+              ),
+            ),
           ),
         ),
       ),
@@ -84,45 +95,52 @@ class _BudgetsContent extends ConsumerWidget {
         totalBudget > 0 ? (totalSpent / totalBudget * 100) : 0.0;
     final otherCount = budgets.length - inSummary.length;
 
-    return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      children: [
-        const SizedBox(height: 12),
-        Text(
-          'Budgets',
-          style: textTheme.headlineMedium?.copyWith(
-            color: AppColors.textPrimary,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        const SizedBox(height: 20),
-        _SummaryCard(
-          totalBudget: totalBudget,
-          totalSpent: totalSpent,
-          overallPercent: overallPercent,
-          currency: summaryCurrency,
-        ),
-        if (otherCount > 0)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text(
-              'Total covers your $summaryCurrency budgets. '
-              '$otherCount in other currencies ${otherCount == 1 ? 'is' : 'are'} listed below.',
-              style: textTheme.bodySmall?.copyWith(
-                color: AppColors.textTertiary,
-              ),
+    return EntranceGroup(
+      child: ListView(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        children: [
+          const SizedBox(height: 12),
+          Text(
+            'Budgets',
+            style: textTheme.headlineMedium?.copyWith(
+              color: AppColors.textPrimary,
+              fontWeight: FontWeight.w700,
             ),
           ),
-        const SizedBox(height: 20),
-        ...budgets.map((budget) => Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: GestureDetector(
-                onTap: () => _showBudgetActions(context, ref, budget),
-                child: _BudgetCard(budget: budget),
+          const SizedBox(height: 20),
+          Entrance(
+            child: _SummaryCard(
+              totalBudget: totalBudget,
+              totalSpent: totalSpent,
+              overallPercent: overallPercent,
+              currency: summaryCurrency,
+            ),
+          ),
+          if (otherCount > 0)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                'Total covers your $summaryCurrency budgets. '
+                '$otherCount in other currencies ${otherCount == 1 ? 'is' : 'are'} listed below.',
+                style: textTheme.bodySmall?.copyWith(
+                  color: AppColors.textTertiary,
+                ),
               ),
-            )),
-        const SizedBox(height: 80),
-      ],
+            ),
+          const SizedBox(height: 20),
+          ...budgets.indexed.map((e) => Entrance(
+                index: e.$1 + 1,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Pressable(
+                    onTap: () => _showBudgetActions(context, ref, e.$2),
+                    child: _BudgetCard(budget: e.$2),
+                  ),
+                ),
+              )),
+          const SizedBox(height: 80),
+        ],
+      ),
     );
   }
 }

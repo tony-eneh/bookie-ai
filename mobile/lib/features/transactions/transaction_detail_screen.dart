@@ -132,11 +132,14 @@ class _TransactionDetailView extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(
-                  '${isExpense ? '-' : '+'}${CurrencyFormatter.format(transaction.amount, currency: transaction.currency)}',
-                  style: textTheme.displayMedium?.copyWith(
-                    color: amountColor,
-                    fontWeight: FontWeight.w700,
+                MotionHero(
+                  tag: 'transaction-amount-${transaction.id}',
+                  child: Text(
+                    '${isExpense ? '-' : '+'}${CurrencyFormatter.format(transaction.amount, currency: transaction.currency)}',
+                    style: textTheme.displayMedium?.copyWith(
+                      color: amountColor,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 4),
