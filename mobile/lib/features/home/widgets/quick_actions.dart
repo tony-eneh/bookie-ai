@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:bookie_ai/core/theme/app_colors.dart';
+import 'package:bookie_ai/core/motion/motion.dart';
 
 class QuickActions extends StatelessWidget {
   const QuickActions({
@@ -82,11 +83,17 @@ class _QuickActionButtonState extends State<_QuickActionButton>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 100),
+      duration: Motion.fast,
     );
     _scale = Tween<double>(begin: 1.0, end: 0.92).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
+      CurvedAnimation(parent: _controller, curve: Motion.curve),
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _controller.duration = Motion.of(context, Motion.fast);
   }
 
   @override

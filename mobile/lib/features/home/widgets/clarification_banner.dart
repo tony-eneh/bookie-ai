@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:bookie_ai/core/theme/app_colors.dart';
+import 'package:bookie_ai/core/motion/motion.dart';
 
 class ClarificationBanner extends StatelessWidget {
   const ClarificationBanner({
@@ -23,7 +24,7 @@ class ClarificationBanner extends StatelessWidget {
       key: const ValueKey('clarification_banner'),
       direction: DismissDirection.horizontal,
       onDismissed: (_) => onDismiss?.call(),
-      child: GestureDetector(
+      child: Pressable(
         onTap: onTap,
         child: Container(
           width: double.infinity,

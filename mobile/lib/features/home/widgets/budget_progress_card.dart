@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:bookie_ai/core/theme/app_colors.dart';
 import 'package:bookie_ai/core/utils/currency_formatter.dart';
 import 'package:bookie_ai/data/models/insight_model.dart';
+import 'package:bookie_ai/core/motion/motion.dart';
 
 class BudgetProgressCard extends StatelessWidget {
   const BudgetProgressCard({
@@ -23,7 +24,7 @@ class BudgetProgressCard extends StatelessWidget {
     final clampedProgress = (budget.percentage / 100).clamp(0.0, 1.0);
     final percentLabel = budget.percentage.toStringAsFixed(0);
 
-    return GestureDetector(
+    return Pressable(
       onTap: onTap,
       child: Container(
         width: 160,

@@ -8,6 +8,7 @@ import 'package:bookie_ai/core/utils/json_parsers.dart';
 import 'package:bookie_ai/core/theme/app_colors.dart';
 import 'package:bookie_ai/data/services/api_service.dart';
 import 'package:bookie_ai/core/constants/api_constants.dart';
+import 'package:bookie_ai/core/motion/motion.dart';
 
 class _Message {
   final String text;
@@ -196,11 +197,15 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen>
 
   void _scrollToBottom() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_scrollController.hasClients) {
+      if (!mounted || !_scrollController.hasClients) return;
+      final end = _scrollController.position.maxScrollExtent;
+      if (Motion.reduced(context)) {
+        _scrollController.jumpTo(end);
+      } else {
         _scrollController.animateTo(
-          _scrollController.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeOut,
+          end,
+          duration: Motion.base,
+          curve: Motion.curve,
         );
       }
     });
@@ -210,7 +215,8 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen>
     if (!mounted) return;
     setState(() {
       _isListening = value;
-      if (value) {
+      // The breathing mic is decoration: skip it under reduced motion.
+      if (value && !Motion.reduced(context)) {
         _pulseController.repeat(reverse: true);
       } else {
         _pulseController.stop();
@@ -276,7 +282,14 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen>
                 ? _buildEmptyState()
                 : _buildMessageList(),
           ),
-          if (_isLoading) _buildTypingIndicator(),
+          MotionSwitcher(
+            child: _isLoading
+                ? KeyedSubtree(
+                    key: const ValueKey('typing'),
+                    child: _buildTypingIndicator(),
+                  )
+                : const SizedBox.shrink(key: ValueKey('idle')),
+          ),
           _buildInputBar(),
         ],
       ),
@@ -327,34 +340,44 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen>
       itemCount: _messages.length,
       itemBuilder: (context, index) {
         final message = _messages[index];
-        final isLast = index == _messages.length - 1;
-        if (!isLast || message.isUser || message.suggestions.isEmpty) {
-          return _buildBubble(message);
-        }
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildBubble(message),
-            Padding(
-              padding: const EdgeInsets.only(top: 4, bottom: 8),
-              child: Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: message.suggestions
-                    .map((s) => ActionChip(
-                          label: Text(s, style: const TextStyle(fontSize: 13)),
-                          backgroundColor: AppColors.surface,
-                          side: BorderSide(
-                            color: AppColors.accent.withValues(alpha: 0.3),
-                          ),
-                          onPressed: _isLoading ? null : () => _sendMessage(s),
-                        ))
-                    .toList(),
-              ),
-            ),
-          ],
+        // Only messages that just arrived slide in; scrolling back up to
+        // older ones never replays the entrance.
+        return Entrance(
+          key: ObjectKey(message),
+          enabled: DateTime.now().difference(message.timestamp) < Motion.slow,
+          child: _buildMessage(message, index),
         );
       },
+    );
+  }
+
+  Widget _buildMessage(_Message message, int index) {
+    final isLast = index == _messages.length - 1;
+    if (!isLast || message.isUser || message.suggestions.isEmpty) {
+      return _buildBubble(message);
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildBubble(message),
+        Padding(
+          padding: const EdgeInsets.only(top: 4, bottom: 8),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: message.suggestions
+                .map((s) => ActionChip(
+                      label: Text(s, style: const TextStyle(fontSize: 13)),
+                      backgroundColor: AppColors.surface,
+                      side: BorderSide(
+                        color: AppColors.accent.withValues(alpha: 0.3),
+                      ),
+                      onPressed: _isLoading ? null : () => _sendMessage(s),
+                    ))
+                .toList(),
+          ),
+        ),
+      ],
     );
   }
 

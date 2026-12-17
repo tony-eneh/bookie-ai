@@ -12,6 +12,7 @@ import 'package:bookie_ai/data/providers/transactions_provider.dart';
 import 'package:bookie_ai/widgets/shimmer_loading.dart';
 import 'package:bookie_ai/features/home/widgets/transaction_tile.dart';
 import 'package:bookie_ai/features/transactions/widgets/add_transaction_sheet.dart';
+import 'package:bookie_ai/core/motion/motion.dart';
 
 class TransactionsScreen extends ConsumerStatefulWidget {
   const TransactionsScreen({super.key});
@@ -104,6 +105,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     String? categoryId = _categoryId;
     final apply = await showModalBottomSheet<bool>(
       context: context,
+      sheetAnimationStyle: Motion.sheet(context),
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -196,6 +198,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
   void _showAddSheet() {
     showModalBottomSheet(
       context: context,
+      sheetAnimationStyle: Motion.sheet(context),
       isScrollControlled: true,
       backgroundColor: AppColors.primary,
       shape: const RoundedRectangleBorder(
@@ -282,7 +285,8 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                   return GestureDetector(
                     onTap: () => _applyFilter(filter),
                     child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
+                      duration: Motion.of(context, Motion.fast),
+                      curve: Motion.curve,
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
@@ -314,32 +318,46 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
             ),
             const SizedBox(height: 8),
             Expanded(
-              child: transactionsAsync.when(
-                loading: () => const SingleChildScrollView(
-                  child: _TransactionsShimmer(),
-                ),
-                error: (error, _) => _ErrorView(
-                  message: friendlyError(error),
-                  onRetry: () => ref
-                      .read(transactionsProvider.notifier)
-                      .fetchTransactions(),
-                ),
-                data: (paginated) {
-                  final transactions = paginated.data;
+              child: MotionSwitcher(
+                child: transactionsAsync.when(
+                  loading: () => const KeyedSubtree(
+                    key: ValueKey('loading'),
+                    child: SingleChildScrollView(
+                      child: _TransactionsShimmer(),
+                    ),
+                  ),
+                  error: (error, _) => KeyedSubtree(
+                    key: const ValueKey('error'),
+                    child: _ErrorView(
+                      message: friendlyError(error),
+                      onRetry: () => ref
+                          .read(transactionsProvider.notifier)
+                          .fetchTransactions(),
+                    ),
+                  ),
+                  data: (paginated) {
+                    final transactions = paginated.data;
 
-                  if (transactions.isEmpty) {
-                    return _EmptyState(onAdd: _showAddSheet);
-                  }
+                    if (transactions.isEmpty) {
+                      return KeyedSubtree(
+                        key: const ValueKey('empty'),
+                        child: _EmptyState(onAdd: _showAddSheet),
+                      );
+                    }
 
-                  return _GroupedTransactionList(
-                    transactions: transactions,
-                    scrollController: _scrollController,
-                    hasMore: paginated.hasMore,
-                    onRefresh: () async => ref
-                        .read(transactionsProvider.notifier)
-                        .fetchTransactions(),
-                  );
-                },
+                    return KeyedSubtree(
+                      key: const ValueKey('data'),
+                      child: _GroupedTransactionList(
+                        transactions: transactions,
+                        scrollController: _scrollController,
+                        hasMore: paginated.hasMore,
+                        onRefresh: () async => ref
+                            .read(transactionsProvider.notifier)
+                            .fetchTransactions(),
+                      ),
+                    );
+                  },
+                ),
               ),
             ),
           ],
@@ -397,41 +415,46 @@ class _GroupedTransactionList extends StatelessWidget {
       color: AppColors.accent,
       backgroundColor: AppColors.surface,
       onRefresh: onRefresh,
-      child: ListView.builder(
-        controller: scrollController,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        itemCount: groupKeys.length + (hasMore ? 1 : 0),
-        itemBuilder: (context, index) {
-          if (index == groupKeys.length) {
-            return const Padding(
-              padding: EdgeInsets.all(24),
-              child: Center(
-                child: CircularProgressIndicator(color: AppColors.accent),
+      child: EntranceGroup(
+        child: ListView.builder(
+          controller: scrollController,
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          itemCount: groupKeys.length + (hasMore ? 1 : 0),
+          itemBuilder: (context, index) {
+            if (index == groupKeys.length) {
+              return const Padding(
+                padding: EdgeInsets.all(24),
+                child: Center(
+                  child: CircularProgressIndicator(color: AppColors.accent),
+                ),
+              );
+            }
+
+            final key = groupKeys[index];
+            final txList = groups[key]!;
+
+            return Entrance(
+              index: index,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (index > 0) const SizedBox(height: 8),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Text(
+                      key,
+                      style: textTheme.titleSmall?.copyWith(
+                        color: AppColors.textSecondary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  ...txList.map((tx) => TransactionTile(transaction: tx)),
+                ],
               ),
             );
-          }
-
-          final key = groupKeys[index];
-          final txList = groups[key]!;
-
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (index > 0) const SizedBox(height: 8),
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Text(
-                  key,
-                  style: textTheme.titleSmall?.copyWith(
-                    color: AppColors.textSecondary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              ...txList.map((tx) => TransactionTile(transaction: tx)),
-            ],
-          );
-        },
+          },
+        ),
       ),
     );
   }

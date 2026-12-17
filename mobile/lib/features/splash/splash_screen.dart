@@ -5,6 +5,7 @@ import 'package:bookie_ai/core/constants/app_constants.dart';
 import 'package:bookie_ai/core/theme/app_colors.dart';
 import 'package:bookie_ai/data/providers/auth_provider.dart';
 import 'package:bookie_ai/data/services/storage_service.dart';
+import 'package:bookie_ai/core/motion/motion.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
@@ -24,16 +25,23 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1200),
+      duration: Motion.slow,
     );
-    _fadeIn = CurvedAnimation(parent: _controller, curve: Curves.easeOut);
+    _fadeIn = CurvedAnimation(parent: _controller, curve: Motion.curve);
     _slideUp = Tween<Offset>(
       begin: const Offset(0, 0.3),
       end: Offset.zero,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
+    ).animate(CurvedAnimation(parent: _controller, curve: Motion.curve));
 
     _controller.forward();
     _navigate();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Reduced motion: show the logo at once.
+    if (Motion.reduced(context)) _controller.value = 1;
   }
 
   Future<void> _navigate() async {
