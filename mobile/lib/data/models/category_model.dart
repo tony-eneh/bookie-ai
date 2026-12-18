@@ -20,7 +20,7 @@ class Category {
       id: json['id'] as String,
       name: json['name'] as String,
       type: json['type'] as String,
-      icon: json['icon'] as String? ?? '📦',
+      icon: json['icon'] as String? ?? 'package',
       color: json['color'] as String?,
       isDefault: json['isDefault'] as bool? ?? false,
     );

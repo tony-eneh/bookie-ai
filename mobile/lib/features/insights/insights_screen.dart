@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:bookie_ai/core/constants/api_constants.dart';
+import 'package:bookie_ai/core/icons/app_icons.dart';
 import 'package:bookie_ai/core/theme/app_colors.dart';
 import 'package:bookie_ai/core/utils/currency_formatter.dart';
 import 'package:bookie_ai/core/utils/json_parsers.dart';
@@ -20,7 +21,7 @@ class MonthlyReport {
           for (final c in (j['categories'] as List? ?? const []))
             (
               name: (c as Map)['name'] as String,
-              icon: c['icon'] as String? ?? '📦',
+              icon: c['icon'] as String? ?? 'package',
               total: parseDouble(c['total']),
               percentage: parseDouble(c['percentage']),
             ),
@@ -206,7 +207,8 @@ class _ReportView extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Text('${c.icon}  ', style: const TextStyle(fontSize: 16)),
+                      CategoryIcon(c.icon, size: 28),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: Text(c.name,
                             style:

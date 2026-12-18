@@ -421,7 +421,7 @@ export class TransactionsService {
         breakdown.set(key, {
           categoryId: tx.categoryId,
           categoryName: tx.category?.name ?? 'Uncategorized',
-          icon: tx.category?.icon ?? '📦',
+          icon: tx.category?.icon ?? 'package',
           total: Number(tx.amount),
           count: 1,
         });
