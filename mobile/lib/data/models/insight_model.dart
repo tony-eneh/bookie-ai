@@ -153,7 +153,7 @@ class CategoryBreakdown {
   factory CategoryBreakdown.fromJson(Map<String, dynamic> json) {
     return CategoryBreakdown(
       name: json['name'] as String,
-      icon: json['icon'] as String? ?? '📦',
+      icon: json['icon'] as String? ?? 'package',
       amount: parseDouble(json['total'] ?? json['amount']),
       count: json['count'] as int? ?? 0,
     );
