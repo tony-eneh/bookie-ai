@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bookie_ai/core/constants/app_constants.dart';
+import 'package:bookie_ai/core/icons/app_icons.dart';
 import 'package:bookie_ai/core/theme/app_colors.dart';
 import 'package:bookie_ai/core/utils/date_formatter.dart';
 import 'package:bookie_ai/data/models/budget_model.dart';
@@ -327,7 +328,13 @@ class _CategorySelector extends StatelessWidget {
       children: categories.map((cat) {
         final selected = selectedId == cat.id;
         return ChoiceChip(
-          label: Text('${cat.icon} ${cat.name}'),
+          avatar: Icon(
+            AppIcons.category(cat.icon),
+            size: 16,
+            color: selected ? AppColors.accent : AppColors.textSecondary,
+          ),
+          showCheckmark: false,
+          label: Text(cat.name),
           selected: selected,
           onSelected: (_) => onSelected(selected ? null : cat.id),
           selectedColor: AppColors.accent.withValues(alpha: 0.2),

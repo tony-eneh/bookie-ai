@@ -207,7 +207,7 @@ export class InsightsService {
       } else {
         categoryMap.set(key, {
           name: tx.category?.name ?? 'Uncategorized',
-          icon: tx.category?.icon ?? '📦',
+          icon: tx.category?.icon ?? 'package',
           total: toPrimary(tx),
         });
       }
@@ -445,7 +445,7 @@ export class InsightsService {
       } else {
         catMap.set(key, {
           name: tx.category?.name ?? 'Uncategorized',
-          icon: tx.category?.icon ?? '📦',
+          icon: tx.category?.icon ?? 'package',
           total: toPrimary(tx),
           count: 1,
         });
@@ -635,7 +635,7 @@ export class InsightsService {
       } else if (goal.status === 'ACHIEVED') {
         insights.push({
           insightType: 'goal_achieved',
-          title: `Goal "${goal.title}" Achieved! 🎉`,
+          title: `Goal "${goal.title}" Achieved!`,
           body: `Congratulations! You've reached your goal "${goal.title}". Consider setting a new one.`,
           severity: 'INFO',
         });
@@ -713,7 +713,7 @@ export class InsightsService {
     if (achievedGoals.length > 0) {
       insights.push({
         type: 'achievement',
-        message: `🎉 Congratulations! You achieved ${achievedGoals.length} goal(s): ${achievedGoals.map((g) => g.title).join(', ')}.`,
+        message: `Congratulations! You achieved ${achievedGoals.length} goal(s): ${achievedGoals.map((g) => g.title).join(', ')}.`,
         severity: 'INFO',
       });
     }

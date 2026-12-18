@@ -78,7 +78,7 @@ export class CategoriesService implements OnApplicationBootstrap {
         userId,
         name: dto.name,
         type: dto.type,
-        icon: dto.icon ?? '📦',
+        icon: dto.icon ?? 'package',
         color: dto.color,
         isDefault: false,
       },
