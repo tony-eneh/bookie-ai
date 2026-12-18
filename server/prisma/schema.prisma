@@ -250,7 +250,7 @@ model Category {
   userId    String?         @map("user_id") @db.Uuid
   name      String
   type      TransactionType
-  icon      String          @default("📦")
+  icon      String          @default("package")
   color     String?
   isDefault Boolean         @default(false) @map("is_default")
   createdAt DateTime        @default(now()) @map("created_at")
