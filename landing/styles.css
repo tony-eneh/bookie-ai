@@ -170,7 +170,7 @@ h1 { font-size: clamp(44px, 6.4vw, 80px); line-height: 1.02; font-weight: 800; m
 .float-a .bar { height: 7px; border-radius: 99px; background: rgba(255,255,255,.08); margin: 8px 0; overflow: hidden; }
 .float-a .bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--mint), var(--amber)); }
 .float-b { right: -3%; top: 7%; display: flex; gap: 12px; align-items: center; animation: float2 9s ease-in-out -3s infinite; }
-.float-icon { width: 36px; height: 36px; border-radius: 12px; background: rgba(0,208,156,.14); display: grid; place-items: center; font-size: 18px; }
+.float-icon { width: 36px; height: 36px; border-radius: 12px; background: rgba(0,208,156,.14); display: grid; place-items: center; color: var(--mint); }
 @keyframes float2 { 50% { transform: translateY(-10px); } }
 
 /* Sections */
@@ -204,7 +204,7 @@ h2 { font-size: clamp(32px, 4.2vw, 48px); line-height: 1.1; font-weight: 800; }
 .card h3 { font-size: 19px; margin-bottom: 8px; }
 .card p { color: var(--text-2); font-size: 15px; }
 .card em { color: var(--text); font-style: normal; font-weight: 500; }
-.icon { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font-size: 22px; background: rgba(0,208,156,.1); border: 1px solid rgba(0,208,156,.18); margin-bottom: 20px; }
+.icon { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; color: var(--mint); background: rgba(0,208,156,.1); border: 1px solid rgba(0,208,156,.18); margin-bottom: 20px; }
 .card-wide {
   grid-column: span 3; display: grid; grid-template-columns: 1fr 1.15fr; gap: 40px; align-items: center;
   padding: 40px; background: radial-gradient(ellipse at 0% 0%, rgba(0,208,156,.12), transparent 55%), var(--bg-2);
@@ -291,3 +291,8 @@ h2 { font-size: clamp(32px, 4.2vw, 48px); line-height: 1.1; font-weight: 800; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   html { scroll-behavior: auto; }
 }
+
+/* Inline Lucide icons: one stroke width across the page. */
+.icon svg, .float-icon svg { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.icon svg { width: 22px; height: 22px; }
+.float-icon svg { width: 18px; height: 18px; }
