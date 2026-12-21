@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:bookie_ai/core/icons/app_icons.dart';
 import 'package:bookie_ai/core/theme/app_colors.dart';
 import 'package:bookie_ai/core/utils/currency_formatter.dart';
 import 'package:bookie_ai/core/utils/date_formatter.dart';
@@ -26,7 +27,6 @@ class TransactionTile extends StatelessWidget {
             ? AppColors.expense
             : AppColors.accent;
     final sign = transaction.isOutflow ? '-' : '+';
-    final categoryIcon = transaction.category?.icon ?? '📦';
     final categoryColor = _parseColor(transaction.category?.color);
 
     return PressScale(
@@ -37,18 +37,9 @@ class TransactionTile extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 10),
           child: Row(
             children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: categoryColor.withValues(alpha: 0.15),
-                  shape: BoxShape.circle,
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  categoryIcon,
-                  style: const TextStyle(fontSize: 20),
-                ),
+              CategoryIcon(
+                transaction.category?.icon,
+                color: categoryColor,
               ),
               const SizedBox(width: 12),
               Expanded(

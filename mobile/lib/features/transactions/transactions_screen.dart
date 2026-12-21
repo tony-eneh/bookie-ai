@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:bookie_ai/data/providers/accounts_provider.dart';
 import 'package:bookie_ai/data/providers/categories_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:bookie_ai/core/icons/app_icons.dart';
 import 'package:bookie_ai/core/theme/app_colors.dart';
 import 'package:bookie_ai/core/utils/date_formatter.dart';
 import 'package:bookie_ai/data/models/transaction_model.dart';
@@ -154,7 +155,18 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                     for (final c in categories)
                       DropdownMenuItem(
                         value: c.id,
-                        child: Text('${c.icon}  ${c.name}'),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              AppIcons.category(c.icon),
+                              size: 18,
+                              color: AppColors.accent,
+                            ),
+                            const SizedBox(width: 10),
+                            Text(c.name),
+                          ],
+                        ),
                       ),
                   ],
                   onChanged: (v) => setSheet(() => categoryId = v),

@@ -1,6 +1,7 @@
 import 'package:bookie_ai/data/services/api_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:bookie_ai/core/icons/app_icons.dart';
 import 'package:bookie_ai/core/theme/app_colors.dart';
 import 'package:bookie_ai/core/utils/currency_formatter.dart';
 import 'package:bookie_ai/data/models/budget_model.dart';
@@ -230,10 +231,6 @@ class _BudgetCard extends StatelessWidget {
   double get _percent => budget.percentageUsed ?? 0;
   bool get _isOver => budget.isOverspent ?? false;
 
-  String get _categoryIcon {
-    return budget.category?.icon ?? '📦';
-  }
-
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
@@ -252,15 +249,9 @@ class _BudgetCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceLight,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                alignment: Alignment.center,
-                child: Text(_categoryIcon, style: const TextStyle(fontSize: 22)),
+              CategoryIcon(
+                budget.category?.icon,
+                shape: BoxShape.rectangle,
               ),
               const SizedBox(width: 12),
               Expanded(

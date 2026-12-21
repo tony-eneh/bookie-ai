@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:bookie_ai/core/icons/app_icons.dart';
 import 'package:bookie_ai/core/theme/app_colors.dart';
 import 'package:bookie_ai/core/utils/currency_formatter.dart';
 import 'package:bookie_ai/core/utils/date_formatter.dart';
@@ -446,25 +447,25 @@ class _ConfidenceCard extends StatelessWidget {
 
     final (icon, label, color, description) = switch (confidence) {
       'HIGH' => (
-          '✅',
+          AppIcons.confidence('HIGH'),
           'High Confidence',
           AppColors.accent,
           'Balance is verified and up to date'
         ),
       'MEDIUM' => (
-          '⚠️',
+          AppIcons.confidence('MEDIUM'),
           'Medium Confidence',
           AppColors.warning,
           'Some transactions may not be reflected'
         ),
       'LOW' => (
-          '❌',
+          AppIcons.confidence('LOW'),
           'Low Confidence',
           AppColors.expense,
           'Balance may be inaccurate – reconciliation needed'
         ),
       _ => (
-          '✅',
+          AppIcons.confidence('HIGH'),
           'High Confidence',
           AppColors.accent,
           'Balance is verified and up to date'
@@ -480,7 +481,16 @@ class _ConfidenceCard extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Text(icon, style: const TextStyle(fontSize: 24)),
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.14),
+              shape: BoxShape.circle,
+            ),
+            alignment: Alignment.center,
+            child: Icon(icon, size: 22, color: color),
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -856,7 +866,11 @@ class _ReconcileSheetState extends ConsumerState<_ReconcileSheet> {
                 ),
                 child: Row(
                   children: [
-                    const Text('⚠️', style: TextStyle(fontSize: 18)),
+                    const Icon(
+                      Icons.warning_amber_rounded,
+                      size: 18,
+                      color: AppColors.warning,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(

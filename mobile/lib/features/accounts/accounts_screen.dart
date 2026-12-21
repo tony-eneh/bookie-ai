@@ -2,6 +2,7 @@ import 'package:bookie_ai/data/services/api_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:bookie_ai/core/icons/app_icons.dart';
 import 'package:bookie_ai/core/theme/app_colors.dart';
 import 'package:bookie_ai/core/utils/currency_formatter.dart';
 import 'package:bookie_ai/core/utils/date_formatter.dart';
@@ -174,22 +175,12 @@ class _AccountCard extends StatelessWidget {
 
   final Account account;
 
-  static const _typeEmojis = {
-    'BANK': '🏦',
-    'WALLET': '👛',
-    'CASH': '💵',
-    'SAVINGS': '🏦',
-    'BUSINESS': '💼',
-  };
-
   String get _confidenceLabel {
     switch (account.confidence) {
       case 'HIGH':
-        return '✅ HIGH';
       case 'MEDIUM':
-        return '⚠️ MEDIUM';
       case 'LOW':
-        return '❌ LOW';
+        return account.confidence!;
       default:
         return '';
     }
@@ -211,7 +202,6 @@ class _AccountCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final emoji = _typeEmojis[account.type] ?? '💰';
     final showConverted = account.convertedBalance != null &&
         account.convertedCurrency != null &&
         account.convertedCurrency != account.currency;
@@ -234,11 +224,15 @@ class _AccountCard extends StatelessWidget {
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceLight,
+                    color: AppColors.accent.withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   alignment: Alignment.center,
-                  child: Text(emoji, style: const TextStyle(fontSize: 22)),
+                  child: Icon(
+                    AppIcons.accountType(account.type),
+                    size: 22,
+                    color: AppColors.accent,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -340,13 +334,10 @@ class _AccountCard extends StatelessWidget {
               Row(
                 children: [
                   if (account.confidence != null) ...[
-                    Container(
-                      width: 8,
-                      height: 8,
-                      decoration: BoxDecoration(
-                        color: _confidenceColor,
-                        shape: BoxShape.circle,
-                      ),
+                    Icon(
+                      AppIcons.confidence(account.confidence),
+                      size: 14,
+                      color: _confidenceColor,
                     ),
                     const SizedBox(width: 6),
                     Text(

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:bookie_ai/core/icons/app_icons.dart';
 import 'package:bookie_ai/core/theme/app_colors.dart';
 import 'package:bookie_ai/data/models/category_model.dart';
 import 'package:bookie_ai/data/models/transaction_model.dart';
@@ -708,7 +709,11 @@ class _CategoryGrid extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(cat.icon, style: const TextStyle(fontSize: 16)),
+                Icon(
+                  AppIcons.category(cat.icon),
+                  size: 16,
+                  color: selected ? AppColors.accent : AppColors.textSecondary,
+                ),
                 const SizedBox(width: 6),
                 Text(
                   cat.name,

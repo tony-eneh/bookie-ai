@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bookie_ai/data/providers/auth_provider.dart';
 import 'package:bookie_ai/core/constants/app_constants.dart';
+import 'package:bookie_ai/core/icons/app_icons.dart';
 import 'package:bookie_ai/core/theme/app_colors.dart';
 import 'package:bookie_ai/data/providers/accounts_provider.dart';
 
@@ -31,14 +32,6 @@ class _CreateAccountSheetState extends ConsumerState<CreateAccountSheet> {
     'SAVINGS',
     'BUSINESS'
   ];
-
-  static const _typeEmojis = {
-    'BANK': '🏦',
-    'WALLET': '👛',
-    'CASH': '💵',
-    'SAVINGS': '🏦',
-    'BUSINESS': '💼',
-  };
 
   @override
   void initState() {
@@ -144,7 +137,14 @@ class _CreateAccountSheetState extends ConsumerState<CreateAccountSheet> {
                 children: _accountTypes.map((type) {
                   final selected = _selectedType == type;
                   return ChoiceChip(
-                    label: Text('${_typeEmojis[type]} $type'),
+                    avatar: Icon(
+                      AppIcons.accountType(type),
+                      size: 16,
+                      color:
+                          selected ? AppColors.accent : AppColors.textSecondary,
+                    ),
+                    showCheckmark: false,
+                    label: Text(type),
                     selected: selected,
                     onSelected: (_) => setState(() => _selectedType = type),
                     selectedColor: AppColors.accent.withValues(alpha: 0.2),

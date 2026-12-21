@@ -2,6 +2,7 @@ import 'package:bookie_ai/data/services/api_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:bookie_ai/core/icons/app_icons.dart';
 import 'package:bookie_ai/core/theme/app_colors.dart';
 import 'package:bookie_ai/core/utils/currency_formatter.dart';
 import 'package:bookie_ai/core/utils/date_formatter.dart';
@@ -182,9 +183,10 @@ class _TransactionDetailView extends ConsumerWidget {
                   valueWidget: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        transaction.category!.icon,
-                        style: const TextStyle(fontSize: 16),
+                      Icon(
+                        AppIcons.category(transaction.category!.icon),
+                        size: 18,
+                        color: AppColors.accent,
                       ),
                       const SizedBox(width: 6),
                       Text(
@@ -214,7 +216,7 @@ class _TransactionDetailView extends ConsumerWidget {
               ),
               const _Divider(),
               _DetailRow(
-                icon: Icons.source_outlined,
+                icon: AppIcons.transactionSource(transaction.sourceType),
                 label: 'Source',
                 value: _formatSource(transaction.sourceType),
               ),
@@ -254,15 +256,15 @@ class _TransactionDetailView extends ConsumerWidget {
   String _formatSource(String source) {
     switch (source) {
       case 'SMS':
-        return '📱 SMS';
+        return 'SMS';
       case 'EMAIL':
-        return '📧 Email';
+        return 'Email';
       case 'VOICE':
-        return '🎤 Voice';
+        return 'Voice';
       case 'MANUAL':
-        return '✏️ Manual';
+        return 'Manual';
       case 'AI_IMPORT':
-        return '🤖 AI Import';
+        return 'AI Import';
       default:
         return source;
     }

@@ -11,7 +11,11 @@ export class CreateCategoryDto {
   @IsEnum(TransactionType)
   type: TransactionType;
 
-  @ApiPropertyOptional({ example: '🍔' })
+  @ApiPropertyOptional({
+    example: 'utensils',
+    description:
+      'Icon name (e.g. utensils). Emoji from older clients are still accepted.',
+  })
   @IsOptional()
   @IsString()
   icon?: string;

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:bookie_ai/core/icons/app_icons.dart';
 import 'package:bookie_ai/core/theme/app_colors.dart';
 import 'package:bookie_ai/core/utils/currency_formatter.dart';
 import 'package:bookie_ai/core/utils/date_formatter.dart';
@@ -196,7 +197,11 @@ class _ClarificationCardState extends ConsumerState<_ClarificationCard> {
               children: [
                 for (final c in visible)
                   ActionChip(
-                    avatar: Text(c.icon),
+                    avatar: Icon(
+                      AppIcons.category(c.icon),
+                      size: 16,
+                      color: AppColors.accent,
+                    ),
                     label: Text(c.name),
                     backgroundColor: AppColors.primaryLight,
                     side: BorderSide(
