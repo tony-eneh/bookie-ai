@@ -11,6 +11,7 @@ import 'package:bookie_ai/data/models/transaction_model.dart';
 import 'package:bookie_ai/data/providers/accounts_provider.dart';
 import 'package:bookie_ai/data/providers/categories_provider.dart';
 import 'package:bookie_ai/data/providers/transactions_provider.dart';
+import 'package:bookie_ai/core/motion/motion.dart';
 
 /// Adds a transaction, or edits [existing] when given.
 class AddTransactionSheet extends ConsumerStatefulWidget {
@@ -640,7 +641,8 @@ class _ToggleItem extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
+          duration: Motion.of(context, Motion.fast),
+            curve: Motion.curve,
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
             color:
@@ -692,7 +694,8 @@ class _CategoryGrid extends StatelessWidget {
         return GestureDetector(
           onTap: () => onSelected(cat.id),
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
+            duration: Motion.of(context, Motion.fast),
+            curve: Motion.curve,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
               color: selected

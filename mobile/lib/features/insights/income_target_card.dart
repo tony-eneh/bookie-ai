@@ -6,6 +6,7 @@ import 'package:bookie_ai/core/theme/app_colors.dart';
 import 'package:bookie_ai/core/utils/currency_formatter.dart';
 import 'package:bookie_ai/core/utils/json_parsers.dart';
 import 'package:bookie_ai/data/services/api_service.dart';
+import 'package:bookie_ai/core/motion/motion.dart';
 
 /// GET /income-targets/current (null when no target is set).
 class IncomeTargetProgress {
@@ -127,6 +128,7 @@ class IncomeTargetCard extends ConsumerWidget {
     );
     final value = await showDialog<double>(
       context: context,
+      animationStyle: Motion.dialog(context),
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.surface,
         title: const Text('Monthly income target'),

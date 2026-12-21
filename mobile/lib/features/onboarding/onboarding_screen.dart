@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:bookie_ai/core/constants/app_constants.dart';
 import 'package:bookie_ai/core/theme/app_colors.dart';
 import 'package:bookie_ai/data/services/storage_service.dart';
+import 'package:bookie_ai/core/motion/motion.dart';
 
 class _OnboardingPage {
   final IconData icon;
@@ -73,18 +74,21 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     if (_isLastPage) {
       _complete();
     } else {
-      _pageController.nextPage(
-        duration: AppConstants.animationDuration,
-        curve: Curves.easeInOut,
-      );
+      _goToPage(_currentPage + 1);
     }
   }
 
-  void _skip() {
+  void _skip() => _goToPage(_totalPages - 1);
+
+  void _goToPage(int page) {
+    if (Motion.reduced(context)) {
+      _pageController.jumpToPage(page);
+      return;
+    }
     _pageController.animateToPage(
-      _totalPages - 1,
-      duration: AppConstants.animationDuration,
-      curve: Curves.easeInOut,
+      page,
+      duration: Motion.base,
+      curve: Motion.curve,
     );
   }
 
@@ -362,7 +366,8 @@ class _CurrencySelector extends StatelessWidget {
         return GestureDetector(
           onTap: () => onChanged(code),
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
+            duration: Motion.of(context, Motion.fast),
+            curve: Motion.curve,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
               color: isSelected ? AppColors.accent : AppColors.surface,
@@ -404,7 +409,8 @@ class _ChoiceTile extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
+          duration: Motion.of(context, Motion.fast),
+            curve: Motion.curve,
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           decoration: BoxDecoration(
@@ -455,7 +461,8 @@ class _PageIndicator extends StatelessWidget {
         children: List.generate(count, (i) {
           final isActive = i == current;
           return AnimatedContainer(
-            duration: const Duration(milliseconds: 250),
+            duration: Motion.of(context, Motion.base),
+            curve: Motion.curve,
             margin: const EdgeInsets.symmetric(horizontal: 4),
             width: isActive ? 24 : 8,
             height: 8,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:bookie_ai/core/theme/app_colors.dart';
+import 'package:bookie_ai/core/motion/motion.dart';
 
 class ShimmerBox extends StatelessWidget {
   const ShimmerBox({
@@ -19,6 +20,7 @@ class ShimmerBox extends StatelessWidget {
     return Shimmer.fromColors(
       baseColor: AppColors.shimmerBase,
       highlightColor: AppColors.shimmerHighlight,
+      enabled: !Motion.reduced(context),
       child: Container(
         width: width,
         height: height,
@@ -46,6 +48,7 @@ class ShimmerCard extends StatelessWidget {
     return Shimmer.fromColors(
       baseColor: AppColors.shimmerBase,
       highlightColor: AppColors.shimmerHighlight,
+      enabled: !Motion.reduced(context),
       child: Container(
         width: width,
         height: height,
@@ -66,6 +69,7 @@ class DashboardShimmer extends StatelessWidget {
     return Shimmer.fromColors(
       baseColor: AppColors.shimmerBase,
       highlightColor: AppColors.shimmerHighlight,
+      enabled: !Motion.reduced(context),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20),
         child: Column(

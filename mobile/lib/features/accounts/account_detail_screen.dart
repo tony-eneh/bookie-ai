@@ -11,6 +11,7 @@ import 'package:bookie_ai/data/models/account_model.dart';
 import 'package:bookie_ai/data/providers/accounts_provider.dart';
 import 'package:bookie_ai/features/accounts/statement_import.dart';
 import 'package:bookie_ai/features/home/widgets/transaction_tile.dart';
+import 'package:bookie_ai/core/motion/motion.dart';
 
 class AccountDetailScreen extends ConsumerWidget {
   const AccountDetailScreen({super.key, required this.accountId});
@@ -187,53 +188,63 @@ class _AccountDetailView extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 12),
-            transactionsAsync.when(
-              loading: () => const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(32),
-                  child:
-                      CircularProgressIndicator(color: AppColors.accent),
-                ),
-              ),
-              error: (_, __) => Padding(
-                padding: const EdgeInsets.all(32),
-                child: Center(
-                  child: Text(
-                    'Could not load transactions',
-                    style: textTheme.bodyMedium?.copyWith(
-                      color: AppColors.textSecondary,
+            MotionSwitcher(
+              child: transactionsAsync.when(
+                loading: () => const KeyedSubtree(
+                  key: ValueKey('loading'),
+                  child: Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(32),
+                      child:
+                          CircularProgressIndicator(color: AppColors.accent),
                     ),
                   ),
                 ),
-              ),
-              data: (filtered) {
-                if (filtered.isEmpty) {
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 32),
+                error: (_, __) => KeyedSubtree(
+                  key: const ValueKey('error'),
+                  child: Padding(
+                    padding: const EdgeInsets.all(32),
                     child: Center(
-                      child: Column(
-                        children: [
-                          const Icon(Icons.receipt_long_outlined,
-                              size: 40, color: AppColors.textTertiary),
-                          const SizedBox(height: 8),
-                          Text(
-                            'No transactions yet',
-                            style: textTheme.bodyMedium?.copyWith(
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        ],
+                      child: Text(
+                        'Could not load transactions',
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
                       ),
                     ),
+                  ),
+                ),
+                data: (filtered) {
+                  if (filtered.isEmpty) {
+                    return Padding(
+                      key: const ValueKey('empty'),
+                      padding: const EdgeInsets.symmetric(vertical: 32),
+                      child: Center(
+                        child: Column(
+                          children: [
+                            const Icon(Icons.receipt_long_outlined,
+                                size: 40, color: AppColors.textTertiary),
+                            const SizedBox(height: 8),
+                            Text(
+                              'No transactions yet',
+                              style: textTheme.bodyMedium?.copyWith(
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }
+                  return Column(
+                    key: const ValueKey('data'),
+                    children: filtered
+                        .take(10)
+                        .map((tx) => TransactionTile(transaction: tx))
+                        .toList(),
                   );
-                }
-                return Column(
-                  children: filtered
-                      .take(10)
-                      .map((tx) => TransactionTile(transaction: tx))
-                      .toList(),
-                );
-              },
+                },
+              ),
             ),
             const SizedBox(height: 24),
           ],
@@ -247,6 +258,7 @@ class _AccountDetailView extends ConsumerWidget {
     var isPrimary = account.isPrimary;
     final save = await showDialog<bool>(
       context: context,
+      animationStyle: Motion.dialog(context),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setState) => AlertDialog(
           backgroundColor: AppColors.surface,
@@ -309,6 +321,7 @@ class _AccountDetailView extends ConsumerWidget {
   Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
     final ok = await showDialog<bool>(
       context: context,
+      animationStyle: Motion.dialog(context),
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.surface,
         title: Text('Remove ${account.name}?',
@@ -348,6 +361,7 @@ class _AccountDetailView extends ConsumerWidget {
   void _showReconcileSheet(BuildContext context, WidgetRef ref) {
     showModalBottomSheet(
       context: context,
+      sheetAnimationStyle: Motion.sheet(context),
       isScrollControlled: true,
       backgroundColor: AppColors.primary,
       shape: const RoundedRectangleBorder(
@@ -384,14 +398,17 @@ class _BalanceHeader extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          Text(
-            CurrencyFormatter.format(
-              account.currentBalance,
-              currency: account.currency,
-            ),
-            style: textTheme.displaySmall?.copyWith(
-              color: AppColors.textPrimary,
-              fontWeight: FontWeight.w700,
+          MotionHero(
+            tag: 'account-balance-${account.id}',
+            child: Text(
+              CurrencyFormatter.format(
+                account.currentBalance,
+                currency: account.currency,
+              ),
+              style: textTheme.displaySmall?.copyWith(
+                color: AppColors.textPrimary,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
           const SizedBox(height: 4),

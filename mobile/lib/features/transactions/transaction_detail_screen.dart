@@ -10,6 +10,7 @@ import 'package:bookie_ai/data/models/transaction_model.dart';
 import 'package:bookie_ai/data/providers/auth_provider.dart';
 import 'package:bookie_ai/data/providers/transactions_provider.dart';
 import 'package:bookie_ai/features/transactions/widgets/add_transaction_sheet.dart';
+import 'package:bookie_ai/core/motion/motion.dart';
 
 class TransactionDetailScreen extends ConsumerWidget {
   const TransactionDetailScreen({super.key, required this.transactionId});
@@ -87,6 +88,7 @@ class _TransactionDetailView extends ConsumerWidget {
               onPressed: () async {
                 final saved = await showModalBottomSheet<bool>(
                   context: context,
+                  sheetAnimationStyle: Motion.sheet(context),
                   isScrollControlled: true,
                   backgroundColor: AppColors.primary,
                   shape: const RoundedRectangleBorder(
@@ -131,11 +133,14 @@ class _TransactionDetailView extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(
-                  '${isExpense ? '-' : '+'}${CurrencyFormatter.format(transaction.amount, currency: transaction.currency)}',
-                  style: textTheme.displayMedium?.copyWith(
-                    color: amountColor,
-                    fontWeight: FontWeight.w700,
+                MotionHero(
+                  tag: 'transaction-amount-${transaction.id}',
+                  child: Text(
+                    '${isExpense ? '-' : '+'}${CurrencyFormatter.format(transaction.amount, currency: transaction.currency)}',
+                    style: textTheme.displayMedium?.copyWith(
+                      color: amountColor,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -268,6 +273,7 @@ class _TransactionDetailView extends ConsumerWidget {
   Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
     final confirmed = await showDialog<bool>(
       context: context,
+      animationStyle: Motion.dialog(context),
       builder: (context) => AlertDialog(
         backgroundColor: AppColors.surface,
         title: const Text(
