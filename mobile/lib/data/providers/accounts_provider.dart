@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:bookie_ai/core/analytics/analytics.dart';
 import 'package:bookie_ai/core/constants/api_constants.dart';
 import 'package:bookie_ai/data/models/account_model.dart';
 import 'package:bookie_ai/data/models/transaction_model.dart';
@@ -27,6 +28,10 @@ class AccountsNotifier extends StateNotifier<AsyncValue<List<Account>>> {
     final response = await _api.post(ApiConstants.accounts, data: data);
     final account =
         Account.fromJson(response.data['data'] as Map<String, dynamic>);
+    Analytics.capture('account_added', {
+      if (data['type'] case final String type) 'type': type,
+      if (data['currency'] case final String currency) 'currency': currency,
+    });
 
     state.whenData((accounts) {
       state = AsyncValue.data([...accounts, account]);

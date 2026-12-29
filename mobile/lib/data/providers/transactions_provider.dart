@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:bookie_ai/core/analytics/analytics.dart';
 import 'package:bookie_ai/core/constants/api_constants.dart';
 import 'package:bookie_ai/core/constants/app_constants.dart';
 import 'package:bookie_ai/data/models/api_response.dart';
@@ -118,6 +119,11 @@ class TransactionsNotifier
     final transaction =
         Transaction.fromJson(response.data['data'] as Map<String, dynamic>);
 
+    Analytics.capture('transaction_logged', {
+      'method': 'manual',
+      if (data['type'] case final String type) 'type': type.toLowerCase(),
+    });
+
     state.whenData((paginated) {
       state = AsyncValue.data(
         PaginatedResponse(
@@ -149,6 +155,10 @@ class TransactionsNotifier
         'description': description,
       if (occurredAt != null) 'occurredAt': occurredAt.toUtc().toIso8601String(),
     });
+    Analytics.capture(
+      'transaction_logged',
+      {'method': 'manual', 'type': 'transfer'},
+    );
     await fetchTransactions(filters: _filters.copyWith(page: 1));
   }
 

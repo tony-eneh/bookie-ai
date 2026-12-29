@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:bookie_ai/core/analytics/analytics.dart';
 import 'package:bookie_ai/core/theme/app_theme.dart';
 import 'package:bookie_ai/core/router/app_router.dart';
 import 'package:bookie_ai/data/providers/auth_provider.dart';
@@ -49,6 +50,10 @@ class _BookieAppState extends ConsumerState<BookieApp>
     try {
       final result = await sms.scan();
       if (result.recorded > 0) {
+        Analytics.capture(
+          'transaction_logged',
+          {'method': 'sms', 'count': result.recorded},
+        );
         ref.invalidate(dashboardProvider);
         ref.read(transactionsProvider.notifier).fetchTransactions();
         _messengerKey.currentState?.showSnackBar(SnackBar(

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bookie_ai/core/analytics/analytics.dart';
 import 'package:bookie_ai/data/services/api_service.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -57,6 +58,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
   Future<void> _signedOut({String? message}) async {
     await _storageService.clearSession();
+    Analytics.reset();
     state = AuthState(status: AuthStatus.unauthenticated, error: message);
   }
 
@@ -71,6 +73,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
       final user = await _authService.getCurrentUser();
       await _storageService.saveUser(user);
+      Analytics.identify(user.id);
       state = state.copyWith(status: AuthStatus.authenticated, user: user);
     } on DioException {
       // A failed refresh clears the tokens: the session is gone. Otherwise
@@ -96,6 +99,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
     try {
       final user = await _authService.login(email, password);
       await _storageService.saveUser(user);
+      Analytics.identify(user.id);
+      Analytics.capture('logged_in', {'method': 'email'});
       state = state.copyWith(status: AuthStatus.authenticated, user: user);
     } on DioException catch (e) {
       state = state.copyWith(
@@ -128,6 +133,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
         onboarding: onboarding,
       );
       await _storageService.saveUser(user);
+      Analytics.identify(user.id);
+      Analytics.capture('signed_up', {'method': 'email'});
       state = state.copyWith(status: AuthStatus.authenticated, user: user);
     } on DioException catch (e) {
       state = state.copyWith(

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:bookie_ai/core/analytics/analytics.dart';
 import 'package:bookie_ai/core/constants/api_constants.dart';
 import 'package:bookie_ai/core/theme/app_colors.dart';
 import 'package:bookie_ai/data/models/account_model.dart';
@@ -49,6 +50,12 @@ Future<void> importStatementCsv(
     final data = response.data['data'] as Map<String, dynamic>;
     final imported = data['transactionsImported'] as int? ?? 0;
     final skipped = data['duplicatesSkipped'] as int? ?? 0;
+    if (imported > 0) {
+      Analytics.capture(
+        'transaction_logged',
+        {'method': 'import', 'count': imported},
+      );
+    }
     ref.invalidate(accountTransactionsProvider(account.id));
     ref.invalidate(dashboardProvider);
     ref.read(transactionsProvider.notifier).fetchTransactions();
