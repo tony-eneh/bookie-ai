@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:bookie_ai/core/analytics/analytics.dart';
 import 'package:bookie_ai/core/motion/motion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bookie_ai/features/splash/splash_screen.dart';
@@ -28,7 +29,13 @@ final routerProvider = Provider<GoRouter>((ref) {
   final authStatus = ValueNotifier(ref.read(authProvider).status);
   ref.listen(authProvider, (_, next) => authStatus.value = next.status);
   ref.onDispose(authStatus.dispose);
-  return AppRouter.create(authStatus);
+  final router = AppRouter.create(authStatus);
+  // Screen views by route pattern (/accounts/:id), never ids.
+  void onRoute() =>
+      Analytics.screen(router.routerDelegate.currentConfiguration.fullPath);
+  router.routerDelegate.addListener(onRoute);
+  ref.onDispose(() => router.routerDelegate.removeListener(onRoute));
+  return router;
 });
 
 /// Routes reachable without being signed in.

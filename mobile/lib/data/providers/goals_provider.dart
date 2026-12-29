@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:bookie_ai/core/analytics/analytics.dart';
 import 'package:bookie_ai/core/constants/api_constants.dart';
 import 'package:bookie_ai/data/models/goal_model.dart';
 import 'package:bookie_ai/data/services/api_service.dart';
@@ -25,6 +26,10 @@ class GoalsNotifier extends StateNotifier<AsyncValue<List<Goal>>> {
     final response = await _api.post(ApiConstants.goals, data: data);
     final goal =
         Goal.fromJson(response.data['data'] as Map<String, dynamic>);
+
+    Analytics.capture('goal_created', {
+      if (data['priority'] case final String priority) 'priority': priority,
+    });
 
     state.whenData((goals) {
       state = AsyncValue.data([...goals, goal]);

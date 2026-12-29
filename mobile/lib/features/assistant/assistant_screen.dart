@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart';
+import 'package:bookie_ai/core/analytics/analytics.dart';
 import 'package:bookie_ai/core/utils/currency_formatter.dart';
 import 'package:bookie_ai/core/utils/json_parsers.dart';
 import 'package:bookie_ai/core/theme/app_colors.dart';
@@ -160,6 +161,10 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen>
           ApiConstants.voiceLog,
           data: {'text': text.trim()},
         );
+        Analytics.capture(
+          'transaction_logged',
+          {'method': spoken ? 'voice' : 'chat'},
+        );
         reply = (
           answer: describeLoggedTransaction(response.data),
           suggestions: const ['How much did I spend this week?'],
@@ -254,6 +259,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen>
       return;
     }
     _setListening(true);
+    Analytics.capture('voice_session_started');
     await _speech.listen(
       onResult: (SpeechRecognitionResult result) {
         setState(() => _controller.text = result.recognizedWords);

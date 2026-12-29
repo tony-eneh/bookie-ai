@@ -4,6 +4,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:bookie_ai/app.dart';
+import 'package:bookie_ai/core/analytics/analytics.dart';
 import 'package:bookie_ai/data/services/sms_background.dart';
 import 'package:bookie_ai/data/services/storage_service.dart';
 
@@ -27,6 +28,9 @@ void main() async {
   } catch (_) {
     // Platforms without WorkManager.
   }
+
+  // Release builds only (see Analytics); never blocks the app on failure.
+  await Analytics.init();
 
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
