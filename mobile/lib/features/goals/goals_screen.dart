@@ -8,6 +8,7 @@ import 'package:bookie_ai/data/models/goal_model.dart';
 import 'package:bookie_ai/data/providers/goals_provider.dart';
 import 'package:bookie_ai/widgets/shimmer_loading.dart';
 import 'package:bookie_ai/features/goals/widgets/create_goal_sheet.dart';
+import 'package:bookie_ai/core/motion/motion.dart';
 
 class GoalsScreen extends ConsumerWidget {
   const GoalsScreen({super.key});
@@ -18,19 +19,30 @@ class GoalsScreen extends ConsumerWidget {
 
     return Scaffold(
       body: SafeArea(
-        child: goalsAsync.when(
-          loading: () => const SingleChildScrollView(child: _GoalsShimmer()),
-          error: (error, _) => _ErrorView(
-            message: friendlyError(error),
-            onRetry: () => ref.read(goalsProvider.notifier).fetchGoals(),
-          ),
-          data: (goals) => RefreshIndicator(
-            color: AppColors.accent,
-            backgroundColor: AppColors.surface,
-            onRefresh: () => ref.read(goalsProvider.notifier).fetchGoals(),
-            child: goals.isEmpty
-                ? _EmptyState(onAdd: () => _showCreateSheet(context))
-                : _GoalsContent(goals: goals),
+        child: MotionSwitcher(
+          child: goalsAsync.when(
+            loading: () => const KeyedSubtree(
+              key: ValueKey('loading'),
+              child: SingleChildScrollView(child: _GoalsShimmer()),
+            ),
+            error: (error, _) => KeyedSubtree(
+              key: const ValueKey('error'),
+              child: _ErrorView(
+                message: friendlyError(error),
+                onRetry: () => ref.read(goalsProvider.notifier).fetchGoals(),
+              ),
+            ),
+            data: (goals) => KeyedSubtree(
+              key: const ValueKey('data'),
+              child: RefreshIndicator(
+                color: AppColors.accent,
+                backgroundColor: AppColors.surface,
+                onRefresh: () => ref.read(goalsProvider.notifier).fetchGoals(),
+                child: goals.isEmpty
+                    ? _EmptyState(onAdd: () => _showCreateSheet(context))
+                    : _GoalsContent(goals: goals),
+              ),
+            ),
           ),
         ),
       ),
@@ -45,6 +57,7 @@ class GoalsScreen extends ConsumerWidget {
   void _showCreateSheet(BuildContext context) {
     showModalBottomSheet(
       context: context,
+      sheetAnimationStyle: Motion.sheet(context),
       isScrollControlled: true,
       backgroundColor: AppColors.primary,
       shape: const RoundedRectangleBorder(
@@ -82,53 +95,67 @@ class _GoalsContentState extends State<_GoalsContent> {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
-    return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      children: [
-        const SizedBox(height: 12),
-        Text(
-          'Goals',
-          style: textTheme.headlineMedium?.copyWith(
-            color: AppColors.textPrimary,
-            fontWeight: FontWeight.w700,
+    return EntranceGroup(
+      child: ListView(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        children: [
+          const SizedBox(height: 12),
+          Text(
+            'Goals',
+            style: textTheme.headlineMedium?.copyWith(
+              color: AppColors.textPrimary,
+              fontWeight: FontWeight.w700,
+            ),
           ),
-        ),
-        const SizedBox(height: 20),
-        _SummaryRow(activeCount: _activeCount, totalSaved: _totalSaved),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            _TabButton(
-              label: 'Active',
-              selected: !_showAchieved,
-              onTap: () => setState(() => _showAchieved = false),
-            ),
-            const SizedBox(width: 8),
-            _TabButton(
-              label: 'Achieved',
-              selected: _showAchieved,
-              onTap: () => setState(() => _showAchieved = true),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        if (_filtered.isEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: 40),
-            child: Center(
-              child: Text(
-                _showAchieved ? 'No achieved goals yet' : 'No active goals',
-                style: textTheme.bodyMedium
-                    ?.copyWith(color: AppColors.textSecondary),
+          const SizedBox(height: 20),
+          _SummaryRow(activeCount: _activeCount, totalSaved: _totalSaved),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              _TabButton(
+                label: 'Active',
+                selected: !_showAchieved,
+                onTap: () => setState(() => _showAchieved = false),
               ),
+              const SizedBox(width: 8),
+              _TabButton(
+                label: 'Achieved',
+                selected: _showAchieved,
+                onTap: () => setState(() => _showAchieved = true),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          MotionSwitcher(
+            child: Column(
+              key: ValueKey(_showAchieved),
+              children: [
+                if (_filtered.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 40),
+                    child: Center(
+                      child: Text(
+                        _showAchieved
+                            ? 'No achieved goals yet'
+                            : 'No active goals',
+                        style: textTheme.bodyMedium
+                            ?.copyWith(color: AppColors.textSecondary),
+                      ),
+                    ),
+                  ),
+                ..._filtered.indexed.map((e) => Entrance(
+                      index: e.$1,
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: _GoalCard(goal: e.$2),
+                      ),
+                    )),
+              ],
             ),
           ),
-        ..._filtered.map((goal) => Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: _GoalCard(goal: goal),
-            )),
-        const SizedBox(height: 80),
-      ],
+          const SizedBox(height: 80),
+        ],
+      ),
     );
   }
 }
@@ -204,9 +231,11 @@ class _TabButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Pressable(
       onTap: onTap,
-      child: Container(
+      child: AnimatedContainer(
+        duration: Motion.of(context, Motion.fast),
+        curve: Motion.curve,
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
         decoration: BoxDecoration(
           color: selected
@@ -254,7 +283,7 @@ class _GoalCard extends StatelessWidget {
     final percent = goal.percentComplete;
     final daysLeft = goal.targetDate.difference(DateTime.now()).inDays;
 
-    return GestureDetector(
+    return Pressable(
       onTap: () => context.push('/goals/${goal.id}'),
       child: Container(
         padding: const EdgeInsets.all(16),
@@ -265,26 +294,29 @@ class _GoalCard extends StatelessWidget {
         ),
         child: Row(
           children: [
-            SizedBox(
-              width: 64,
-              height: 64,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  CircularProgressIndicator(
-                    value: (percent / 100).clamp(0.0, 1.0),
-                    strokeWidth: 5,
-                    backgroundColor: AppColors.surfaceLight,
-                    valueColor: AlwaysStoppedAnimation(_statusColor),
-                  ),
-                  Text(
-                    '${percent.toStringAsFixed(0)}%',
-                    style: textTheme.labelMedium?.copyWith(
-                      color: AppColors.textPrimary,
-                      fontWeight: FontWeight.w700,
+            MotionHero(
+              tag: 'goal-ring-${goal.id}',
+              child: SizedBox(
+                width: 64,
+                height: 64,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    CircularProgressIndicator(
+                      value: (percent / 100).clamp(0.0, 1.0),
+                      strokeWidth: 5,
+                      backgroundColor: AppColors.surfaceLight,
+                      valueColor: AlwaysStoppedAnimation(_statusColor),
                     ),
-                  ),
-                ],
+                    Text(
+                      '${percent.toStringAsFixed(0)}%',
+                      style: textTheme.labelMedium?.copyWith(
+                        color: AppColors.textPrimary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
             const SizedBox(width: 14),

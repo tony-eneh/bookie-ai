@@ -9,6 +9,7 @@ import 'package:bookie_ai/data/providers/dashboard_provider.dart';
 import 'package:bookie_ai/data/services/api_service.dart';
 import 'package:bookie_ai/features/settings/privacy_actions.dart';
 import 'package:bookie_ai/features/settings/sms_import_tile.dart';
+import 'package:bookie_ai/core/motion/motion.dart';
 
 typedef _Option = ({String value, String label, String? description});
 
@@ -300,6 +301,7 @@ class SettingsScreen extends ConsumerWidget {
     final messenger = ScaffoldMessenger.of(context);
     showModalBottomSheet(
       context: context,
+      sheetAnimationStyle: Motion.sheet(context),
       isScrollControlled: true,
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
@@ -360,6 +362,7 @@ class SettingsScreen extends ConsumerWidget {
   void _confirmLogout(BuildContext context, WidgetRef ref) {
     showDialog(
       context: context,
+      animationStyle: Motion.dialog(context),
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.surface,
         title: const Text('Log Out',

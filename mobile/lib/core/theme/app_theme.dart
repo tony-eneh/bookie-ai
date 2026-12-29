@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:bookie_ai/core/motion/motion.dart';
 import 'app_colors.dart';
 
 abstract final class AppTheme {
@@ -8,6 +9,7 @@ abstract final class AppTheme {
       useMaterial3: true,
       brightness: Brightness.dark,
       scaffoldBackgroundColor: AppColors.primary,
+      pageTransitionsTheme: motionPageTransitionsTheme,
       colorScheme: const ColorScheme.dark(
         primary: AppColors.accent,
         secondary: AppColors.accent,

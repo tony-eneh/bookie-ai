@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:bookie_ai/core/analytics/analytics.dart';
+import 'package:bookie_ai/core/motion/motion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bookie_ai/features/splash/splash_screen.dart';
 import 'package:bookie_ai/features/onboarding/onboarding_screen.dart';
@@ -27,7 +29,13 @@ final routerProvider = Provider<GoRouter>((ref) {
   final authStatus = ValueNotifier(ref.read(authProvider).status);
   ref.listen(authProvider, (_, next) => authStatus.value = next.status);
   ref.onDispose(authStatus.dispose);
-  return AppRouter.create(authStatus);
+  final router = AppRouter.create(authStatus);
+  // Screen views by route pattern (/accounts/:id), never ids.
+  void onRoute() =>
+      Analytics.screen(router.routerDelegate.currentConfiguration.fullPath);
+  router.routerDelegate.addListener(onRoute);
+  ref.onDispose(() => router.routerDelegate.removeListener(onRoute));
+  return router;
 });
 
 /// Routes reachable without being signed in.
@@ -86,32 +94,37 @@ abstract final class AppRouter {
         routes: [
           GoRoute(
             path: '/',
-            pageBuilder: (context, state) => const NoTransitionPage(
-              child: DashboardScreen(),
+            pageBuilder: (context, state) => motionTabPage(
+              key: state.pageKey,
+              child: const DashboardScreen(),
             ),
           ),
           GoRoute(
             path: '/accounts',
-            pageBuilder: (context, state) => const NoTransitionPage(
-              child: AccountsScreen(),
+            pageBuilder: (context, state) => motionTabPage(
+              key: state.pageKey,
+              child: const AccountsScreen(),
             ),
           ),
           GoRoute(
             path: '/assistant',
-            pageBuilder: (context, state) => const NoTransitionPage(
-              child: AssistantScreen(),
+            pageBuilder: (context, state) => motionTabPage(
+              key: state.pageKey,
+              child: const AssistantScreen(),
             ),
           ),
           GoRoute(
             path: '/budgets',
-            pageBuilder: (context, state) => const NoTransitionPage(
-              child: BudgetsScreen(),
+            pageBuilder: (context, state) => motionTabPage(
+              key: state.pageKey,
+              child: const BudgetsScreen(),
             ),
           ),
           GoRoute(
             path: '/settings',
-            pageBuilder: (context, state) => const NoTransitionPage(
-              child: SettingsScreen(),
+            pageBuilder: (context, state) => motionTabPage(
+              key: state.pageKey,
+              child: const SettingsScreen(),
             ),
           ),
         ],

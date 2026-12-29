@@ -9,6 +9,7 @@ import 'package:bookie_ai/core/constants/api_constants.dart';
 import 'package:bookie_ai/core/theme/app_colors.dart';
 import 'package:bookie_ai/data/providers/auth_provider.dart';
 import 'package:bookie_ai/data/services/api_service.dart';
+import 'package:bookie_ai/core/motion/motion.dart';
 
 /// Downloads everything BookieAI stores about the user as a JSON file and
 /// opens the share sheet so they can save or send it.
@@ -47,6 +48,7 @@ Future<void> exportMyData(BuildContext context, WidgetRef ref) async {
 Future<void> confirmDeleteAccount(BuildContext context, WidgetRef ref) async {
   final confirmed = await showDialog<bool>(
     context: context,
+    animationStyle: Motion.dialog(context),
     builder: (_) => const _DeleteAccountDialog(),
   );
   if (confirmed == true) {

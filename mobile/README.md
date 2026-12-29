@@ -33,6 +33,15 @@ Resolution order:
 3. values from `assets/env/.env`
 4. built-in default `https://server-snowy-nine-48.vercel.app/api`
 
+## Analytics
+
+Release builds send usage events to PostHog (shared Joypinness project,
+tagged `site=bookie-ai.joypinness.com`, `surface=mobile`); see
+`lib/core/analytics/analytics.dart`. Debug and profile builds and
+`flutter test` send nothing. To check events from a debug build, run with
+`--dart-define=POSTHOG_ENABLED=true`. `--dart-define=POSTHOG_KEY=` (blank)
+turns analytics off in any build. No session replay.
+
 ## Setup
 
 Create your local env file from the example:

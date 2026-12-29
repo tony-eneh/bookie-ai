@@ -9,6 +9,7 @@ import 'package:bookie_ai/data/models/clarification_model.dart';
 import 'package:bookie_ai/data/providers/categories_provider.dart';
 import 'package:bookie_ai/data/providers/clarifications_provider.dart';
 import 'package:bookie_ai/data/services/api_service.dart';
+import 'package:bookie_ai/core/motion/motion.dart';
 
 /// "Bookie asks, you answer": one card per transaction Bookie wasn't sure
 /// about. Tapping a category answers it; typing a note answers it too.
@@ -20,31 +21,48 @@ class ClarificationsScreen extends ConsumerWidget {
     final async = ref.watch(clarificationsProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('Needs your answer')),
-      body: async.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => _Message(
-          icon: Icons.cloud_off,
-          text: friendlyError(e),
-          action: TextButton(
-            onPressed: () => ref.read(clarificationsProvider.notifier).fetch(),
-            child: const Text('Try again'),
+      body: MotionSwitcher(
+        child: async.when(
+          loading: () => const KeyedSubtree(
+            key: ValueKey('loading'),
+            child: Center(child: CircularProgressIndicator()),
+          ),
+          error: (e, _) => KeyedSubtree(
+            key: const ValueKey('error'),
+            child: _Message(
+              icon: Icons.cloud_off,
+              text: friendlyError(e),
+              action: TextButton(
+                onPressed: () => ref.read(clarificationsProvider.notifier).fetch(),
+                child: const Text('Try again'),
+              ),
+            ),
+          ),
+          data: (items) => KeyedSubtree(
+            key: const ValueKey('data'),
+            child: items.isEmpty
+                ? const _Message(
+                    icon: Icons.check_circle_outline,
+                    text: "All caught up. Bookie has no questions for you.",
+                  )
+                : RefreshIndicator(
+                    onRefresh: () =>
+                        ref.read(clarificationsProvider.notifier).fetch(),
+                    child: EntranceGroup(
+                      child: ListView.separated(
+                        padding: const EdgeInsets.all(16),
+                        itemCount: items.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 12),
+                        itemBuilder: (_, i) => Entrance(
+                          key: ValueKey(items[i].id),
+                          index: i,
+                          child: _ClarificationCard(item: items[i]),
+                        ),
+                      ),
+                    ),
+                  ),
           ),
         ),
-        data: (items) => items.isEmpty
-            ? const _Message(
-                icon: Icons.check_circle_outline,
-                text: "All caught up. Bookie has no questions for you.",
-              )
-            : RefreshIndicator(
-                onRefresh: () =>
-                    ref.read(clarificationsProvider.notifier).fetch(),
-                child: ListView.separated(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: items.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 12),
-                  itemBuilder: (_, i) => _ClarificationCard(item: items[i]),
-                ),
-              ),
       ),
     );
   }
@@ -116,7 +134,7 @@ class _ClarificationCardState extends ConsumerState<_ClarificationCard> {
     final visible = _showAllCategories ? options : options.take(6).toList();
 
     return AnimatedOpacity(
-      duration: const Duration(milliseconds: 200),
+      duration: Motion.of(context, Motion.fast),
       opacity: _busy ? 0.5 : 1,
       child: Container(
         padding: const EdgeInsets.all(16),
